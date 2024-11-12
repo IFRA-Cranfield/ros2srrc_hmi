@@ -1,4 +1,4 @@
-# ros2srrc_hmi
+# ROS2 HMI (Human Machine Interface)
 
 README.md file TBD.
 
