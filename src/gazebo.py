@@ -41,14 +41,19 @@ from PyQt5.QtWidgets import *
 import sys
 import datetime
 import rclpy
+import threading
 
 # FUNCTIONS:
-#from functions.envlaunch import LAUNCH
+from functions.envlaunch import LAUNCH_Gazebo
+from functions.envlaunch import CLOSE_Gazebo
+from functions.hmiCAM import ImgSUB
 
 # =============================================================================== #
 # CLASS -> GazeboWindow(QWidget):
 
 class GazeboWindow(QWidget):
+
+    LOG_SIGNAL = QtCore.pyqtSignal(str)
 
     def __init__(self, HMIWindow, LaunchWindow):
 
@@ -65,11 +70,39 @@ class GazeboWindow(QWidget):
         self.CONFIG = self.LAUNCH.CONFIG
 
         # ===== WIDGETS ===== #
+        # Button:
+        self.BackButton = self.findChild(QPushButton, "gazebo_BackButton")
+        # OutputText:
+        self.PkgText = self.findChild(QLabel, "gazebo_Pkg")
+        self.PkgText.setText(self.PACKAGE)
+        self.CnfText = self.findChild(QLabel, "gazebo_Config")
+        self.CnfText.setText(self.CONFIG)
+
+        # CAMERA WINDOW:
+        self.CAMWindow = self.findChild(QLabel, "gazebo_CAM")
 
         # ===== FUNCTIONS ===== #
+        # Click Button:
+        self.BackButton.clicked.connect(self.BACK)
+        # Signal:
+        self.LOG_SIGNAL.connect(self.AppendLOG)
 
         # LOG -> Window opened:
-        self.AppendLOG("Gazebo launched for -> " + self.PACKAGE + "/" + self.CONFIG + ".")
+        self.AppendLOG("Gazebo window for -> " + self.PACKAGE + "/" + self.CONFIG + ".")
+        self.AppendLOG("Launching simulation environment...")
+
+        # LAUNCH:
+        T1 = threading.Thread(target=self.LaunchGazebo, daemon=True)
+        T1.start()
+
+        # THREAD for CAMERA:
+        # ROS 2 Executor:
+        EXECUTOR = rclpy.executors.MultiThreadedExecutor()
+        CAMnode = ImgSUB(self.CAMWindow, self.CAMWindow.width(), self.CAMWindow.height())
+        EXECUTOR.add_node(CAMnode)
+        # Python Thread:
+        T2 = threading.Thread(target=EXECUTOR.spin, daemon=True)
+        T2.start()
 
         # ===== PyQt WINDOW ===== #
         self.show()  
@@ -80,3 +113,27 @@ class GazeboWindow(QWidget):
         self.HMI.LOG.append("(" + now.strftime('%Y-%m-%d %H:%M:%S') + ") - GAZEBO WINDOW")
         self.HMI.LOG.append("Message: " + MSG)
         self.HMI.LOG.append("")
+
+    def LaunchGazebo(self):
+
+        RES = LAUNCH_Gazebo(self.PACKAGE,self.CONFIG)
+
+        if RES:
+            self.LOG_SIGNAL.emit("Gazebo Simulation Environment successfully launched.")
+        else:
+            self.LOG_SIGNAL.emit("ERROR launching Simulation Environment. Please close this window and try again.")
+
+    # ========================================= # 
+
+    def BACK(self):
+        self.close()
+
+    # Execute if EDIT WINDOW is CLOSED:
+    def closeEvent(self, *args, **kwargs):
+        
+        CLOSE_Gazebo()
+
+        self.HMI.HMIWindow.removeWidget(self)
+        self.LAUNCH.show()
+
+        self.AppendLOG("Window closed.")

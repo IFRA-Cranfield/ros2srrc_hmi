@@ -29,3 +29,126 @@ sys.dont_write_bytecode = True
 # ======= CITE OUR WORK ======= #
 # You can cite our work with the following statement:
 # IFRA-Cranfield (2023) ROS 2 Sim-to-Real Robot Control. URL: https://github.com/IFRA-Cranfield/ros2_SimRealRobotControl.
+
+# IMPORT:
+import os, subprocess, time
+
+import rclpy
+from rclpy.node import Node
+from rcl_interfaces.msg import Log
+
+# GLOBAL VARIABLES:
+GzLAUNCH_COMPLETE = False
+MvLAUNCH_COMPLETE = False
+
+# ================================================================ #
+# CLASS -> LaunchSUB:
+
+class LaunchSUB(Node):
+
+    def __init__(self):
+        
+        # Declare NODE:
+        super().__init__("ros2srrcHMI_LaunchSUB")
+
+        # Declare SUBSCRIBER:
+        self.subscription = self.create_subscription(
+            Log,                                                                                              
+            "rosout",                                                        
+            self.sub_callback,                                          
+            10)                                                               
+        self.subscription 
+    
+    def sub_callback(self, MSG):
+
+        global GzLAUNCH_COMPLETE
+        global MvLAUNCH_COMPLETE
+    
+        ROSout_msg = str(MSG.msg)
+        
+        if "Loaded gazebo_ros2_control" in ROSout_msg:
+            GzLAUNCH_COMPLETE = True
+
+        if "Service response received for initialization" in ROSout_msg:
+            MvLAUNCH_COMPLETE = True
+
+# ================================================================ #
+# FUNCTIONS -> LAUNCH ENVIRONMENTS:
+
+def LAUNCH_Gazebo(PACKAGE,CONFIG):
+
+    SUBNode = LaunchSUB()
+    global GzLAUNCH_COMPLETE
+
+    CMD = "gnome-terminal -- ros2 launch ros2srrc_launch simulation.launch.py package:=" + PACKAGE + " config:=" + CONFIG + " hmi:=True"
+    
+    PROCESS = subprocess.Popen(CMD, shell=True)
+    GzLAUNCH_COMPLETE = False
+
+    T = time.time()
+
+    while (time.time() < T + 30.0):
+        
+        rclpy.spin_once(SUBNode)
+        
+        if GzLAUNCH_COMPLETE:
+            
+            # SUCCESS:
+            SUBNode.destroy_node()
+            del SUBNode
+            return(True)
+
+    # NO SUCCESS:
+    SUBNode.destroy_node()
+    del SUBNode
+    return(False)
+
+def CLOSE_Gazebo():
+
+    os.system("pkill -f gzclient")  
+    os.system("pkill -f gzserver")  
+    os.system("pkill -f robot_state_publisher")  
+    os.system("pkill -f static_transform_publisher") 
+    os.system("pkill -f ros2") 
+
+def LAUNCH_MoveIt2(PACKAGE,CONFIG):
+
+    SUBNode = LaunchSUB()
+    global MvLAUNCH_COMPLETE
+
+    CMD = "gnome-terminal -- ros2 launch ros2srrc_launch moveit2.launch.py package:=" + PACKAGE + " config:=" + CONFIG + " hmi:=True"
+    
+    PROCESS = subprocess.Popen(CMD, shell=True)
+    MvLAUNCH_COMPLETE = False
+
+    T = time.time()
+
+    while (time.time() < T + 30.0):
+        
+        rclpy.spin_once(SUBNode)
+        
+        if MvLAUNCH_COMPLETE:
+            
+            # SUCCESS:
+            SUBNode.destroy_node()
+            del SUBNode
+            return(True)
+
+    # NO SUCCESS:
+    SUBNode.destroy_node()
+    del SUBNode
+    return(False)
+
+def CLOSE_MoveIt2():
+
+    os.system("pkill -f gzclient")  
+    os.system("pkill -f gzserver")  
+    os.system("pkill -f robot_state_publisher")  
+    os.system("pkill -f static_transform_publisher") 
+    os.system("pkill -f move_group") 
+    os.system("pkill -f move") 
+    os.system("pkill -f robmove") 
+    os.system("pkill -f robpose")
+    os.system("pkill -f sequence") 
+    os.system("pkill -f rviz2") 
+    os.system("pkill -f ros2") 

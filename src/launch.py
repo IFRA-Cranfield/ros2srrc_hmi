@@ -95,7 +95,7 @@ class LaunchWindow(QWidget):
         self.brButton.clicked.connect(self.FN_Bringup)
 
         # ===== DEFAULTS ===== #
-        self.FN_Reset()
+        self.FN_Reset(LOG=False)
 
         # LOG -> Window opened:
         now = datetime.datetime.now()
@@ -113,7 +113,7 @@ class LaunchWindow(QWidget):
         self.HMI.LOG.append("Message: " + MSG)
         self.HMI.LOG.append("") 
 
-    def FN_Reset(self):
+    def FN_Reset(self, LOG=True):
 
         self.pkgINPUT.clear()
         self.configFORM.clear()
@@ -132,7 +132,8 @@ class LaunchWindow(QWidget):
         self.ENV = None
         self.configRES = {}
 
-        self.AppendLOG("Buttons Re-Set. Please try again.")
+        if LOG:
+            self.AppendLOG("Buttons Re-Set. Please try again.")
 
     def FN_SelectPkg(self):
 
@@ -210,4 +211,4 @@ class LaunchWindow(QWidget):
         else:
             self.HMI.HMIWindow.addWidget(BringupWindow(self.HMI, self)) 
 
-        self.FN_Reset()
+        self.FN_Reset(LOG=False)
