@@ -44,7 +44,7 @@ import rclpy
 import threading
 
 # HMI Windows:
-# from tp import RobMove_Window, MoveJ_Window, MoveL_Window, MoveR_Window, MoveROT_Window, MoveRP_Window, MoveG_Window 
+from tp import TPMain_Window
 
 # FUNCTIONS:
 from functions.hmiCAM import ImgSUB
@@ -103,7 +103,8 @@ class TPWindow(QWidget):
         self.CAMWindow = self.findChild(QLabel, "tp_CAM")
 
         # TEACHPENDANT WINDOW:
-        self.TPWindow = self.findChild(QLabel, "tp_WINDOW")
+        self.TPWindow = self.findChild(QGridLayout, "tp_WINDOW")
+        self.TPWindow.addWidget(TPMain_Window(self))
 
         # ===== FUNCTIONS ===== #
         # Click Button:
@@ -137,7 +138,7 @@ class TPWindow(QWidget):
     def AppendLOG(self, MSG):
     
         now = datetime.datetime.now()
-        self.HMI.LOG.append("(" + now.strftime('%Y-%m-%d %H:%M:%S') + ") - TeachPendant WINDOW")
+        self.HMI.LOG.append("(" + now.strftime('%Y-%m-%d %H:%M:%S') + ") - TP WINDOW")
         self.HMI.LOG.append("Message: " + MSG)
         self.HMI.LOG.append("")
 
