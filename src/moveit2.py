@@ -41,14 +41,19 @@ from PyQt5.QtWidgets import *
 import sys
 import datetime
 import rclpy
+import threading
 
 # FUNCTIONS:
-#from functions.envlaunch import LAUNCH
+from functions.envlaunch import LAUNCH_MoveIt2
+from functions.envlaunch import CLOSE_MoveIt2
+from functions.hmiCAM import ImgSUB
 
 # =============================================================================== #
 # CLASS -> MoveIt2Window(QWidget):
 
 class MoveIt2Window(QWidget):
+
+    LOG_SIGNAL = QtCore.pyqtSignal(str)
 
     def __init__(self, HMIWindow, LaunchWindow):
 
@@ -65,11 +70,41 @@ class MoveIt2Window(QWidget):
         self.CONFIG = self.LAUNCH.CONFIG
 
         # ===== WIDGETS ===== #
+        # Button:
+        self.BackButton = self.findChild(QPushButton, "moveit2_BackButton")
+        self.TPButton = self.findChild(QPushButton, "moveit2_TPButton")
+        self.PMButton = self.findChild(QPushButton, "moveit2_PMButton")
+        # OutputText:
+        self.PkgText = self.findChild(QLabel, "moveit2_Pkg")
+        self.PkgText.setText(self.PACKAGE)
+        self.CnfText = self.findChild(QLabel, "moveit2_Config")
+        self.CnfText.setText(self.CONFIG)
+
+        # CAMERA WINDOW:
+        self.CAMWindow = self.findChild(QLabel, "moveit2_CAM")
 
         # ===== FUNCTIONS ===== #
+        # Click Button:
+        self.BackButton.clicked.connect(self.BACK)
+        # Signal:
+        self.LOG_SIGNAL.connect(self.AppendLOG)
 
         # LOG -> Window opened:
-        self.AppendLOG("Gazebo+MoveIt!2 launched for -> " + self.PACKAGE + "/" + self.CONFIG + ".")
+        self.AppendLOG("MoveIt!2 window for -> " + self.PACKAGE + "/" + self.CONFIG + ".")
+        self.AppendLOG("Launching Gz+Mv!2 Environment...")
+
+        # LAUNCH:
+        T1 = threading.Thread(target=self.LaunchMoveIt2, daemon=True)
+        T1.start()
+
+        # THREAD for CAMERA:
+        # ROS 2 Executor:
+        EXECUTOR = rclpy.executors.MultiThreadedExecutor()
+        CAMnode = ImgSUB(self.CAMWindow, self.CAMWindow.width(), self.CAMWindow.height())
+        EXECUTOR.add_node(CAMnode)
+        # Python Thread:
+        T2 = threading.Thread(target=EXECUTOR.spin, daemon=True)
+        T2.start()
 
         # ===== PyQt WINDOW ===== #
         self.show()  
@@ -79,6 +114,30 @@ class MoveIt2Window(QWidget):
         now = datetime.datetime.now()
         self.HMI.LOG.append("(" + now.strftime('%Y-%m-%d %H:%M:%S') + ") - MoveIt!2 WINDOW")
         self.HMI.LOG.append("Message: " + MSG)
-        self.HMI.LOG.append("") 
+        self.HMI.LOG.append("")
 
-    
+    def LaunchMoveIt2(self):
+
+        RES = LAUNCH_MoveIt2(self.PACKAGE,self.CONFIG)
+
+        if RES:
+            self.LOG_SIGNAL.emit("Gz+Mv!2 Environment successfully launched.")
+        else:
+            self.LOG_SIGNAL.emit("ERROR launching Gz+Mv!2 Environment. Please close this window and try again.")
+
+    # ========================================= # 
+
+    def BACK(self):
+        self.close()
+
+    # Execute if EDIT WINDOW is CLOSED:
+    def closeEvent(self, *args, **kwargs):
+        
+        CLOSE_MoveIt2()
+
+        self.HMI.HMIWindow.removeWidget(self)
+        self.LAUNCH.show()
+
+
+
+        self.AppendLOG("Window closed.")

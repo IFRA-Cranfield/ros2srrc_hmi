@@ -18,12 +18,12 @@
   <property name="windowTitle">
    <string>Form</string>
   </property>
-  <widget class="QLabel" name="moveit2_Title">
+  <widget class="QLabel" name="tp_Title">
    <property name="geometry">
     <rect>
      <x>10</x>
      <y>80</y>
-     <width>461</width>
+     <width>121</width>
      <height>31</height>
     </rect>
    </property>
@@ -984,6 +984,39 @@
    <property name="wordWrap">
     <bool>true</bool>
    </property>
+  </widget>
+  <widget class="QFrame" name="main_frame_2">
+   <property name="geometry">
+    <rect>
+     <x>10</x>
+     <y>110</y>
+     <width>971</width>
+     <height>201</height>
+    </rect>
+   </property>
+   <property name="frameShape">
+    <enum>QFrame::Box</enum>
+   </property>
+   <property name="frameShadow">
+    <enum>QFrame::Raised</enum>
+   </property>
+   <property name="lineWidth">
+    <number>1</number>
+   </property>
+   <property name="midLineWidth">
+    <number>5</number>
+   </property>
+   <widget class="QWidget" name="gridLayoutWidget">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>10</y>
+      <width>951</width>
+      <height>181</height>
+     </rect>
+    </property>
+    <layout class="QGridLayout" name="tp_WINDOW"/>
+   </widget>
   </widget>
  </widget>
  <resources/>
