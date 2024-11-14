@@ -43,6 +43,10 @@ import datetime
 import rclpy
 import threading
 
+# HMI Windows:
+from teachpendant import TPWindow
+#from programmanager import PMWindow
+
 # FUNCTIONS:
 from functions.envlaunch import LAUNCH_MoveIt2
 from functions.envlaunch import CLOSE_MoveIt2
@@ -74,6 +78,10 @@ class MoveIt2Window(QWidget):
         self.BackButton = self.findChild(QPushButton, "moveit2_BackButton")
         self.TPButton = self.findChild(QPushButton, "moveit2_TPButton")
         self.PMButton = self.findChild(QPushButton, "moveit2_PMButton")
+        
+        self.TPButton.setEnabled(False)
+        self.PMButton.setEnabled(False)
+
         # OutputText:
         self.PkgText = self.findChild(QLabel, "moveit2_Pkg")
         self.PkgText.setText(self.PACKAGE)
@@ -86,6 +94,8 @@ class MoveIt2Window(QWidget):
         # ===== FUNCTIONS ===== #
         # Click Button:
         self.BackButton.clicked.connect(self.BACK)
+        self.TPButton.clicked.connect(self.LaunchTP)
+        self.PMButton.clicked.connect(self.LaunchPM)
         # Signal:
         self.LOG_SIGNAL.connect(self.AppendLOG)
 
@@ -122,8 +132,20 @@ class MoveIt2Window(QWidget):
 
         if RES:
             self.LOG_SIGNAL.emit("Gz+Mv!2 Environment successfully launched.")
+
+            self.TPButton.setEnabled(True)
+            self.PMButton.setEnabled(True)
+
         else:
             self.LOG_SIGNAL.emit("ERROR launching Gz+Mv!2 Environment. Please close this window and try again.")
+
+    def LaunchTP(self):
+        
+        self.hide()
+        self.HMI.HMIWindow.addWidget(TPWindow(self.HMI, self))
+
+    def LaunchPM(self):
+        None
 
     # ========================================= # 
 
@@ -137,7 +159,5 @@ class MoveIt2Window(QWidget):
 
         self.HMI.HMIWindow.removeWidget(self)
         self.LAUNCH.show()
-
-
 
         self.AppendLOG("Window closed.")
