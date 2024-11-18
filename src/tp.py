@@ -38,30 +38,13 @@ sys.dont_write_bytecode = True
 from PyQt5 import QtCore, QtGui, QtWidgets, uic
 from PyQt5.QtWidgets import *
 # Extra:
-import sys, os
-import datetime
+import sys
 import rclpy
 import threading
+import asyncio
 
-# Required to include ROS2 and its components:
-import rclpy
-from ament_index_python.packages import get_package_share_directory
-
-# IMPORT ROS2 Custom Messages:
-from ros2srrc_data.msg import Action
-from ros2srrc_data.msg import Joint
-from ros2srrc_data.msg import Joints
-from ros2srrc_data.msg import Xyz
-from ros2srrc_data.msg import Xyzypr
-from ros2srrc_data.msg import Ypr
-from ros2srrc_data.msg import Robpose
-
-# IMPORT Python classes:
-PATH = os.path.join(get_package_share_directory("ros2srrc_execution"), 'python')
-PATH_robot = PATH + "/robot"
-# ROBOT CLASS:
-sys.path.append(PATH_robot)
-from robot import RBT
+# TPClient:
+from functions.tpclient import TPClient
 
 # ===================================================================================================== #
 # ===================================================================================================== #
@@ -71,9 +54,6 @@ from robot import RBT
 class TPMain_Window(QWidget):
 
     def __init__(self, TPWindow):
-
-        # Initialise -> ROBOT and EE Clients:
-        self.ROBOT = RBT()
 
         # Initialise:
         super(TPMain_Window, self).__init__()
@@ -128,6 +108,8 @@ class TPMain_Window(QWidget):
 
 class RobMove_Window(QWidget):
 
+    TP_SIGNAL = QtCore.pyqtSignal(str)
+
     def __init__(self, TPWindow, TPMainWindow):
 
         # Initialise:
@@ -163,6 +145,14 @@ class RobMove_Window(QWidget):
         self.BackButton.clicked.connect(self.BACK)
         self.Button_PTP.clicked.connect(self.EXECUTE_PTP)
         self.Button_LIN.clicked.connect(self.EXECUTE_LIN)
+        
+        # ===== TP Client ===== #
+        # ROS 2 Executor:
+        self.TPClNode = TPClient(self.TP_SIGNAL)
+        self.TP.EXECUTOR.add_node(self.TPClNode) # This executor is already spinning!
+        
+        # Signal:
+        self.TP_SIGNAL.connect(self.TP.AppendLOG)
 
         # ===== PyQt WINDOW ===== #
         self.show()  
@@ -175,8 +165,7 @@ class RobMove_Window(QWidget):
         self.Button_PTP.setEnabled(False)
         self.Button_LIN.setEnabled(False)
 
-        T = threading.Thread(target=self.RobMove, daemon=True)
-        T.start()
+        self.RobMove()
 
     def EXECUTE_LIN(self):
 
@@ -186,8 +175,7 @@ class RobMove_Window(QWidget):
         self.Button_PTP.setEnabled(False)
         self.Button_LIN.setEnabled(False)
 
-        T = threading.Thread(target=self.RobMove, daemon=True)
-        T.start()
+        self.RobMove()
 
     def RobMove(self):
 
@@ -232,20 +220,7 @@ class RobMove_Window(QWidget):
 
         # 2. EXECUTE RobMove MOVEMENT:
         if inputCHECK:
-            
-            InputPose = Robpose()
-            InputPose.x = x
-            InputPose.y = y
-            InputPose.z = z
-            InputPose.qx = qx
-            InputPose.qy = qy
-            InputPose.qz = qz
-            InputPose.qw = qw
-            
-            RES = self.TPMain.ROBOT.RobMove_EXECUTE(self.MODE, SPEED, InputPose)
-            self.TP.AppendLOG("RobMove movement executed. RESULT -> " + RES["Message"])
-            
-        self.RobMove_RESET()
+            self.TPClNode.RobMove_EXECUTE(WINDOW=self, TYPE=self.MODE, SPEED=SPEED, x=x, y=y, z=z, qx=qx, qy=qy, qz=qz, qw=qw)
 
     def RobMove_RESET(self):
 

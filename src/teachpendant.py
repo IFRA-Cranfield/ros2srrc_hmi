@@ -118,18 +118,18 @@ class TPWindow(QWidget):
 
         # THREAD for CAMERA + RobotState:
         # ROS 2 Executor:
-        EXECUTOR = rclpy.executors.MultiThreadedExecutor()
+        self.EXECUTOR = rclpy.executors.MultiThreadedExecutor()
         
         # RobState NODE:
         RSnode = rsSUB(self.RS_SIGNAL)
-        EXECUTOR.add_node(RSnode)
+        self.EXECUTOR.add_node(RSnode)
 
         # CAMERA NODE:
         CAMnode = ImgSUB(self.CAMWindow, self.CAMWindow.width(), self.CAMWindow.height())
-        EXECUTOR.add_node(CAMnode)
+        self.EXECUTOR.add_node(CAMnode)
 
         # Python Thread:
-        T = threading.Thread(target=EXECUTOR.spin, daemon=True)
+        T = threading.Thread(target=self.EXECUTOR.spin, daemon=True)
         T.start()
 
         # ===== PyQt WINDOW ===== #
