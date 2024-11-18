@@ -109,11 +109,11 @@ class MoveIt2Window(QWidget):
 
         # THREAD for CAMERA:
         # ROS 2 Executor:
-        EXECUTOR = rclpy.executors.MultiThreadedExecutor()
+        self.EXECUTOR = rclpy.executors.MultiThreadedExecutor()
         CAMnode = ImgSUB(self.CAMWindow, self.CAMWindow.width(), self.CAMWindow.height())
-        EXECUTOR.add_node(CAMnode)
+        self.EXECUTOR.add_node(CAMnode)
         # Python Thread:
-        T2 = threading.Thread(target=EXECUTOR.spin, daemon=True)
+        T2 = threading.Thread(target=self.EXECUTOR.spin, daemon=True)
         T2.start()
 
         # ===== PyQt WINDOW ===== #

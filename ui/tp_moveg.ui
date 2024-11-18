@@ -205,7 +205,7 @@
     </font>
    </property>
    <property name="text">
-    <string>Gripper Opening:</string>
+    <string>Gripper Closing:</string>
    </property>
    <property name="alignment">
     <set>Qt::AlignRight|Qt::AlignTop|Qt::AlignTrailing</set>

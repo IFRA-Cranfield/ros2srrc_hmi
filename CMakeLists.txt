@@ -35,8 +35,26 @@ endif()
 install(
   DIRECTORY 
     urdf 
+    srv
   DESTINATION 
     share/${PROJECT_NAME}
+)
+
+# ================================================== #
+
+# ADD ROS 2 .msg, .srv and .action files:
+find_package(rosidl_default_generators REQUIRED)
+find_package(ros2srrc_data REQUIRED)
+
+set(srv_files
+  "srv/Hmi.srv"
+)
+
+rosidl_generate_interfaces(${PROJECT_NAME}
+  
+  ${srv_files}
+
+  DEPENDENCIES ros2srrc_data
 )
 
 ament_package()

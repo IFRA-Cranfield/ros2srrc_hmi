@@ -94,7 +94,7 @@
     <rect>
      <x>70</x>
      <y>50</y>
-     <width>171</width>
+     <width>141</width>
      <height>41</height>
     </rect>
    </property>
@@ -131,7 +131,7 @@
   <widget class="QLabel" name="tp_MoveROT_pitchText">
    <property name="geometry">
     <rect>
-     <x>260</x>
+     <x>230</x>
      <y>60</y>
      <width>51</width>
      <height>31</height>
@@ -157,9 +157,9 @@
   <widget class="QLineEdit" name="tp_MoveROT_pitch">
    <property name="geometry">
     <rect>
-     <x>320</x>
+     <x>290</x>
      <y>50</y>
-     <width>171</width>
+     <width>141</width>
      <height>41</height>
     </rect>
    </property>
@@ -170,7 +170,7 @@
   <widget class="QLabel" name="tp_MoveROT_rollText">
    <property name="geometry">
     <rect>
-     <x>510</x>
+     <x>450</x>
      <y>60</y>
      <width>41</width>
      <height>31</height>
@@ -196,9 +196,9 @@
   <widget class="QLineEdit" name="tp_MoveROT_roll">
    <property name="geometry">
     <rect>
-     <x>550</x>
+     <x>490</x>
      <y>50</y>
-     <width>171</width>
+     <width>141</width>
      <height>41</height>
     </rect>
    </property>
@@ -225,6 +225,45 @@
    </property>
    <property name="text">
     <string>EXECUTE</string>
+   </property>
+  </widget>
+  <widget class="QLineEdit" name="tp_MoveROT_Speed">
+   <property name="geometry">
+    <rect>
+     <x>780</x>
+     <y>60</y>
+     <width>161</width>
+     <height>31</height>
+    </rect>
+   </property>
+   <property name="text">
+    <string/>
+   </property>
+  </widget>
+  <widget class="QLabel" name="tp_MoveROT_SpeedText">
+   <property name="geometry">
+    <rect>
+     <x>710</x>
+     <y>60</y>
+     <width>71</width>
+     <height>31</height>
+    </rect>
+   </property>
+   <property name="font">
+    <font>
+     <family>Ubuntu Condensed</family>
+     <pointsize>18</pointsize>
+     <weight>75</weight>
+     <italic>true</italic>
+     <bold>true</bold>
+     <underline>false</underline>
+    </font>
+   </property>
+   <property name="text">
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:400;&quot;&gt;SPEED:&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
+   <property name="wordWrap">
+    <bool>true</bool>
    </property>
   </widget>
  </widget>

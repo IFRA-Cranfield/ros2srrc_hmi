@@ -50,6 +50,9 @@ from tp import TPMain_Window
 from functions.hmiCAM import ImgSUB
 from functions.robstate import rsSUB
 
+# TP SERVER + CLIENT:
+from functions.tpclient import TPClient, TPServer
+
 # =============================================================================== #
 # CLASS -> TPWindow(QWidget):
 
@@ -71,6 +74,8 @@ class TPWindow(QWidget):
         self.MV = MoveIt2Window
         self.PACKAGE = self.MV.PACKAGE
         self.CONFIG = self.MV.CONFIG
+
+        self.EXECUTOR = self.MV.EXECUTOR
 
         # ===== WIDGETS ===== #
         # Button:
@@ -116,9 +121,7 @@ class TPWindow(QWidget):
         # LOG -> Window opened:
         self.AppendLOG("TPWindow ready for -> " + self.PACKAGE + "/" + self.CONFIG + ".")
 
-        # THREAD for CAMERA + RobotState:
-        # ROS 2 Executor:
-        self.EXECUTOR = rclpy.executors.MultiThreadedExecutor()
+        # CAMERA + RobotState:
         
         # RobState NODE:
         RSnode = rsSUB(self.RS_SIGNAL)
@@ -128,9 +131,13 @@ class TPWindow(QWidget):
         CAMnode = ImgSUB(self.CAMWindow, self.CAMWindow.width(), self.CAMWindow.height())
         self.EXECUTOR.add_node(CAMnode)
 
-        # Python Thread:
-        T = threading.Thread(target=self.EXECUTOR.spin, daemon=True)
-        T.start()
+        # TPServer + TPClient:
+        self.TPServer = TPServer(self)
+        self.EXECUTOR.add_node(self.TPServer)
+        self.TPClient = TPClient()
+        self.EXECUTOR.add_node(self.TPClient)
+
+        self.ResetWindow = None
 
         # ===== PyQt WINDOW ===== #
         self.show()  
@@ -165,6 +172,12 @@ class TPWindow(QWidget):
         self.EEP_qy.setText(str(round(RobState["EEPose"]["qy"],5)))
         self.EEP_qz.setText(str(round(RobState["EEPose"]["qz"],5)))
         self.EEP_qw.setText(str(round(RobState["EEPose"]["qw"],5)))
+
+    def RST(self, WINDOW):
+        self.ResetWindow = WINDOW
+
+    def RESET(self):
+        self.ResetWindow.RESET()
 
     # ========================================= # 
 

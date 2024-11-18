@@ -1,0 +1,12 @@
+string type
+string action
+float64 speed
+ros2srrc_data/Joints movej
+ros2srrc_data/Joint mover
+ros2srrc_data/Xyz movel
+ros2srrc_data/Ypr moverot
+ros2srrc_data/Xyzypr moverp
+float64 moveg
+ros2srrc_data/Robpose robmove
+---
+string result

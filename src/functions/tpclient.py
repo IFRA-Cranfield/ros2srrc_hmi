@@ -32,7 +32,6 @@ sys.dont_write_bytecode = True
 
 # IMPORT:
 import os
-import threading
 
 # Required to include ROS2 and its components:
 import rclpy
@@ -48,6 +47,9 @@ from ros2srrc_data.msg import Xyzypr
 from ros2srrc_data.msg import Ypr
 from ros2srrc_data.msg import Robpose
 
+# TP -> ROS 2 Service:
+from ros2srrc_hmi.srv import Hmi
+
 # IMPORT Python classes:
 PATH = os.path.join(get_package_share_directory("ros2srrc_execution"), 'python')
 PATH_robot = PATH + "/robot"
@@ -56,24 +58,129 @@ sys.path.append(PATH_robot)
 from robot import RBT
 
 # =============================================================================== #
+# CLASS -> TPServer:
+
+class TPServer(Node):
+
+    def __init__(self, WINDOW):
+
+        super().__init__('ros2srrcHMI_TPServer')                                                    
+        self.srv = self.create_service(Hmi, "ros2srrcHMI_TP", self.service_Callback)   
+
+        # Initialise ros2srrc PYTHON CLIENTS:
+        self.ROBOT = RBT()   
+
+        # Initialise -> WINDOW:
+        self.WINDOW = WINDOW
+
+    def service_Callback(self, request, response):
+        
+        # MOVE:
+        if request.type == "Move":
+
+            ACTION = Action()
+            ACTION.speed = request.speed
+
+            if request.action == "MoveJ":
+
+                ACTION.action = "MoveJ"
+                ACTION.movej = request.movej
+                RES = self.ROBOT.Move_EXECUTE(ACTION)
+
+                self.WINDOW.LOG_SIGNAL.emit(RES["Message"])
+                self.WINDOW.RESET()
+
+            elif request.action == "MoveL":
+
+                ACTION.action = "MoveL"
+                ACTION.movel = request.movel
+                RES = self.ROBOT.Move_EXECUTE(ACTION)
+
+                self.WINDOW.LOG_SIGNAL.emit(RES["Message"])
+                self.WINDOW.RESET()
+            
+            elif request.action == "MoveR":
+
+                ACTION.action = "MoveR"
+                ACTION.mover = request.mover
+                RES = self.ROBOT.Move_EXECUTE(ACTION)
+
+                self.WINDOW.LOG_SIGNAL.emit(RES["Message"])
+                self.WINDOW.RESET()
+
+            elif request.action == "MoveROT":
+
+                ACTION.action = "MoveROT"
+                ACTION.moverot = request.moverot
+                RES = self.ROBOT.Move_EXECUTE(ACTION)
+
+                self.WINDOW.LOG_SIGNAL.emit(RES["Message"])
+                self.WINDOW.RESET()
+
+            elif request.action == "MoveRP":
+
+                ACTION.action = "MoveRP"
+                ACTION.moverp = request.moverp
+                RES = self.ROBOT.Move_EXECUTE(ACTION)
+
+                self.WINDOW.LOG_SIGNAL.emit(RES["Message"])
+                self.WINDOW.RESET()
+
+            elif request.action == "MoveG":
+
+                ACTION.action = "MoveG"
+                ACTION.moveg = request.moveg
+                RES = self.ROBOT.Move_EXECUTE(ACTION)
+                
+                self.WINDOW.LOG_SIGNAL.emit(RES["Message"])
+                self.WINDOW.RESET()
+
+            else:
+                response.result = "ERROR: Move action execution requested but action type not properly defined."
+                return(response)
+
+            response.result = RES["Message"]
+            return(response)
+
+        # ROBMOVE:
+        elif request.type == "RobMove":
+
+            if request.action == "PTP":
+                ACTION = "PTP"
+
+            elif request.action == "LIN":
+                ACTION = "LIN"
+
+            else:
+                response.result = "ERROR: RobMove action execution requested but type (PTP/LIN) not properly defined."
+                return(response)
+
+            RES = self.ROBOT.RobMove_EXECUTE(ACTION, request.speed, request.robmove)
+
+            self.WINDOW.LOG_SIGNAL.emit(RES["Message"])
+            self.WINDOW.RESET()
+
+            response.result = RES["Message"]
+            return(response)
+
+        # MORE TB ADDED in the future.
+        else:
+            response.result = "ERROR: Action type (Move/Robmove) not properly defined."
+            return(response)
+
+# =============================================================================== #
 # CLASS -> TPClient:
 
 class TPClient(Node):
 
-    def __init__(self, SIGNAL):
+    def __init__(self):
 
-        super(TPClient, self).__init__("ros2srrcHMI_TPClient")
+        super().__init__("ros2srrcHMI_TPClient")
         
-        # Initialise -> ROBOT and EE Clients:
-        self.ROBOT = RBT()
+        self.cli = self.create_client(Hmi, "ros2srrcHMI_TP")
+        self.req = Hmi.Request()
         
-        # Initialise -> SIGNAL:
-        self.SIGNAL = SIGNAL
-        
-        # PASS PARAMETERS:
-        self.PARAMS = None
-        
-    def RobMove_EXECUTE(self, WINDOW, TYPE, SPEED, x, y, z, qx, qy, qz, qw): 
+    def RobMove_EXECUTE(self, TYPE, SPEED, x, y, z, qx, qy, qz, qw): 
         
         InputPose = Robpose()
         InputPose.x = x
@@ -84,7 +191,99 @@ class TPClient(Node):
         InputPose.qz = qz
         InputPose.qw = qw
         
-        RES = self.ROBOT.RobMove_EXECUTE(TYPE, SPEED, InputPose)
-        
-        self.SIGNAL.emit("RobMove movement executed. RESULT -> " + RES["Message"])
-        WINDOW.RobMove_RESET()
+        self.req.type = "RobMove"
+        self.req.action = TYPE
+        self.req.speed = SPEED
+        self.req.robmove = InputPose
+
+        self.future = self.cli.call_async(self.req)
+
+    def MoveJ_EXECUTE(self, SPEED, J1, J2, J3, J4, J5, J6, J7):
+
+        Input = Joints()
+        Input.joint1 = J1
+        Input.joint2 = J2
+        Input.joint3 = J3
+        Input.joint4 = J4
+        Input.joint5 = J5
+        Input.joint6 = J6
+        Input.joint7 = J7
+
+        self.req.type = "Move"
+        self.req.action = "MoveJ"
+        self.req.speed = SPEED
+        self.req.movej = Input
+
+        self.future = self.cli.call_async(self.req)
+
+    def MoveR_EXECUTE(self, SPEED, JOINT, VALUE):
+
+        Input = Joint()
+
+        Input.joint = JOINT
+        Input.value = VALUE
+
+        self.req.type = "Move"
+        self.req.action = "MoveR"
+        self.req.speed = SPEED
+        self.req.mover = Input
+
+        self.future = self.cli.call_async(self.req)
+
+    def MoveL_EXECUTE(self, SPEED, x, y, z):
+
+        Input = Xyz()
+
+        Input.x = x
+        Input.y = y
+        Input.z = z
+
+        self.req.type = "Move"
+        self.req.action = "MoveL"
+        self.req.speed = SPEED
+        self.req.movel = Input
+
+        self.future = self.cli.call_async(self.req)
+
+    def MoveROT_EXECUTE(self, SPEED, yaw, pitch, roll):
+
+        Input = Ypr()
+
+        Input.yaw = yaw
+        Input.pitch = pitch
+        Input.roll = roll
+
+        self.req.type = "Move"
+        self.req.action = "MoveROT"
+        self.req.speed = SPEED
+        self.req.moverot = Input
+
+        self.future = self.cli.call_async(self.req)
+
+    def MoveRP_EXECUTE(self, SPEED, x, y, z, yaw, pitch, roll):
+
+        Input = Xyzypr()
+
+        Input.x = x
+        Input.y = y
+        Input.z = z
+
+        Input.yaw = yaw
+        Input.pitch = pitch
+        Input.roll = roll
+
+        self.req.type = "Move"
+        self.req.action = "MoveRP"
+        self.req.speed = SPEED
+        self.req.moverp = Input
+
+        self.future = self.cli.call_async(self.req)
+
+    def MoveG_EXECUTE(self, VALUE):
+
+        self.req.type = "Move"
+        self.req.action = "MoveG"
+        self.req.speed = 1.0
+        self.req.moveg = VALUE
+
+        self.future = self.cli.call_async(self.req)
