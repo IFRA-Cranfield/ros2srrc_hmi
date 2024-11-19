@@ -73,3 +73,42 @@ def CHECK(pkg):
     RESULT["ConfigList"] = configLIST
     RESULT["Success"] = True
     return(RESULT)
+
+def CHECKPrograms(pkg):
+
+    RESULT = {}
+    RESULT["Success"] = False
+    RESULT["Message"] = ""
+    RESULT["ProgramList"] = None
+
+    # Check if package exists:
+    try:
+        PKG_PATH = get_package_share_directory(pkg)
+    except PackageNotFoundError:
+        RESULT["Message"] = "ROS 2 Package not found."
+        return(RESULT)
+    except ValueError:
+        RESULT["Message"] = "ROS 2 Package not valid."
+        return(RESULT)
+    
+    # Check if /programs folder exists:
+    PR_PATH = PKG_PATH + "/programs"
+    if not os.path.exists(PR_PATH):
+        RESULT["Message"] = "The defined ROS 2 Package does not have a /programs folder."
+        return(RESULT)
+    
+    # Get list of files:
+    FILES = [f for f in os.listdir(PR_PATH) if os.path.isfile(os.path.join(PR_PATH, f))]
+
+    # Get PROGRAMS:
+    PROGRAMS = []
+    for f in FILES:
+        if ".yaml" in f:
+            PROGRAMS.append(f)
+    
+    if len(PROGRAMS) > 0:
+
+        RESULT["Success"] = True
+        RESULT["Message"] = "Programs found inside the " + pkg + " ROS 2 Package."
+        RESULT["ProgramList"] = PROGRAMS
+        return(RESULT)

@@ -1,0 +1,146 @@
+#!/usr/bin/python3
+import sys
+sys.dont_write_bytecode = True
+
+# ===================================== COPYRIGHT ===================================== #
+#                                                                                       #
+#  IFRA (Intelligent Flexible Robotics and Assembly) Group, CRANFIELD UNIVERSITY        #
+#  Created on behalf of the IFRA Group at Cranfield University, United Kingdom          #
+#  E-mail: IFRA@cranfield.ac.uk                                                         #
+#                                                                                       #
+#  Licensed under the Apache-2.0 License.                                               #
+#  You may not use this file except in compliance with the License.                     #
+#  You may obtain a copy of the License at: http://www.apache.org/licenses/LICENSE-2.0  #
+#                                                                                       #
+#  Unless required by applicable law or agreed to in writing, software distributed      #
+#  under the License is distributed on an "as-is" basis, without warranties or          #
+#  conditions of any kind, either express or implied. See the License for the specific  #
+#  language governing permissions and limitations under the License.                    #
+#                                                                                       #
+#  IFRA Group - Cranfield University                                                    #
+#  AUTHORS: Mikel Bueno Viso - Mikel.Bueno-Viso@cranfield.ac.uk                         #
+#           Dr. Seemal Asif  - s.asif@cranfield.ac.uk                                   #
+#           Prof. Phil Webb  - p.f.webb@cranfield.ac.uk                                 #
+#                                                                                       #
+#  Date: November, 2024.                                                                #
+#                                                                                       #
+# ===================================== COPYRIGHT ===================================== #
+
+# ======= CITE OUR WORK ======= #
+# You can cite our work with the following statement:
+# IFRA-Cranfield (2023) ROS 2 Sim-to-Real Robot Control. URL: https://github.com/IFRA-Cranfield/ros2_SimRealRobotControl.
+
+# teachpendant.py
+# HMI -> Teach Pendant.
+
+# ===== IMPORT REQUIRED COMPONENTS ===== #
+# PyQt5:
+from PyQt5 import QtCore, QtGui, QtWidgets, uic
+from PyQt5.QtWidgets import *
+
+# Functions:
+from functions.configcheck import CHECKPrograms
+
+# ===================================================================================================== #
+# ===================================================================================================== #
+
+# MAIN WINDOW:
+
+class PMMain_Window(QWidget):
+
+    def __init__(self, PMWindow):
+
+        # Initialise:
+        super(PMMain_Window, self).__init__()
+
+        # Load the .ui file:
+        uic.loadUi("../ui/pm_main.ui", self)
+
+        # ===== VARIABLES ===== #
+        self.PM = PMWindow
+        self.PM.RST(self)
+
+        self.PACKAGE = None
+        self.PROGRAM = None
+
+        # ===== WIDGETS ===== #
+        # Button:
+        self.SelectButton = self.findChild(QPushButton, "pm_main_PackageButton")
+        self.ResetButton = self.findChild(QPushButton, "pm_main_RESET")
+        self.ExecuteButton = self.findChild(QPushButton, "pm_main_ExecuteButton")
+        self.CancelButton = self.findChild(QPushButton, "pm_main_CancelButton")
+        self.PGButton = self.findChild(QPushButton, "pm_main_PGButton")
+        # Form:
+        self.ProgramForm = self.findChild(QComboBox, "pm_main_ProgramForm")
+        # Input:
+        self.PKG = self.findChild(QLineEdit, "pm_main_Pkg")
+
+        # ===== FUNCTIONS ===== #
+        # Click Button:
+        self.SelectButton.clicked.connect(self.SelectPkg)
+        self.ResetButton.clicked.connect(lambda: self.RESET(LOG=True))
+        self.ExecuteButton.clicked.connect(self.ExecuteProgram)
+        self.CancelButton.clicked.connect(self.CancelProgram)
+
+        # Initialise:
+        self.RESET()
+
+        # ===== PyQt WINDOW ===== #
+        self.show()  
+
+    def RESET(self, LOG=False):
+
+        self.PKG.setText("ros2srrc_execution")
+        self.ProgramForm.clear()
+
+        self.SelectButton.setEnabled(True)
+        self.ResetButton.setEnabled(False)
+        self.ExecuteButton.setEnabled(False)
+        
+        self.CancelButton.hide()
+        
+        self.PGButton.setEnabled(True)
+
+        self.PACKAGE = None
+        self.PROGRAM = None
+
+        if LOG:
+            self.PM.AppendLOG("Buttons Re-Set. Please try again.")
+
+    def SelectPkg(self):
+
+        RES = CHECKPrograms(self.PKG.text())
+
+        if RES["Success"] == False:
+            self.PM.AppendLOG(RES["Message"])
+        
+        else: 
+
+            self.PACKAGE = self.PKG.text()
+            self.PM.AppendLOG(self.PACKAGE + " ROS 2 Package found. Please select the program from the list.")
+
+            self.SelectButton.setEnabled(False)
+            self.ExecuteButton.setEnabled(True)
+            
+            self.ResetButton.setEnabled(True)
+            self.PGButton.setEnabled(False)
+
+            for x in RES["ProgramList"]:
+                self.ProgramForm.addItem(x)
+
+    def ExecuteProgram(self):
+
+        self.CancelButton.show()
+        self.ExecuteButton.setEnabled(False)
+        self.ResetButton.setEnabled(False)
+
+        # Get PROGRAM:
+        self.PROGRAM = self.ProgramForm.currentText()
+
+        # EXECUTE:
+        self.PM.PMClient.EXECUTE(self.PACKAGE, self.PROGRAM)
+
+    def CancelProgram(self):
+
+        self.PM.AppendLOG("CANCEL button pressed!")
+        self.PM.PMServer.CANCELPr()

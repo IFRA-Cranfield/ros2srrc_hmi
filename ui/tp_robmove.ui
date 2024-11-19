@@ -365,16 +365,16 @@
   <widget class="QPushButton" name="tp_RobMove_ExecuteButton_PTP">
    <property name="geometry">
     <rect>
-     <x>690</x>
+     <x>750</x>
      <y>10</y>
-     <width>121</width>
+     <width>91</width>
      <height>41</height>
     </rect>
    </property>
    <property name="font">
     <font>
      <family>Ubuntu Condensed</family>
-     <pointsize>14</pointsize>
+     <pointsize>12</pointsize>
      <weight>75</weight>
      <bold>true</bold>
     </font>
@@ -386,16 +386,16 @@
   <widget class="QPushButton" name="tp_RobMove_ExecuteButton_LIN">
    <property name="geometry">
     <rect>
-     <x>820</x>
+     <x>850</x>
      <y>10</y>
-     <width>121</width>
+     <width>91</width>
      <height>41</height>
     </rect>
    </property>
    <property name="font">
     <font>
      <family>Ubuntu Condensed</family>
-     <pointsize>14</pointsize>
+     <pointsize>12</pointsize>
      <weight>75</weight>
      <bold>true</bold>
     </font>
@@ -441,6 +441,25 @@
    </property>
    <property name="wordWrap">
     <bool>true</bool>
+   </property>
+  </widget>
+  <widget class="QPushButton" name="tp_RobMove_CancelButton">
+   <property name="geometry">
+    <rect>
+     <x>670</x>
+     <y>10</y>
+     <width>71</width>
+     <height>41</height>
+    </rect>
+   </property>
+   <property name="font">
+    <font>
+     <family>Ubuntu Condensed</family>
+     <pointsize>14</pointsize>
+    </font>
+   </property>
+   <property name="text">
+    <string>CANCEL</string>
    </property>
   </widget>
  </widget>

@@ -48,7 +48,7 @@ from ros2srrc_data.msg import Ypr
 from ros2srrc_data.msg import Robpose
 
 # TP -> ROS 2 Service:
-from ros2srrc_hmi.srv import Hmi
+from ros2srrc_hmi.srv import Teachpendant
 
 # IMPORT Python classes:
 PATH = os.path.join(get_package_share_directory("ros2srrc_execution"), 'python')
@@ -65,7 +65,7 @@ class TPServer(Node):
     def __init__(self, WINDOW):
 
         super().__init__('ros2srrcHMI_TPServer')                                                    
-        self.srv = self.create_service(Hmi, "ros2srrcHMI_TP", self.service_Callback)   
+        self.srv = self.create_service(Teachpendant, "ros2srrcHMI_TP", self.service_Callback)   
 
         # Initialise ros2srrc PYTHON CLIENTS:
         self.ROBOT = RBT()   
@@ -73,7 +73,11 @@ class TPServer(Node):
         # Initialise -> WINDOW:
         self.WINDOW = WINDOW
 
+        self.EXECUTING = False
+
     def service_Callback(self, request, response):
+
+        self.EXECUTING = True
         
         # MOVE:
         if request.type == "Move":
@@ -167,6 +171,12 @@ class TPServer(Node):
         else:
             response.result = "ERROR: Action type (Move/Robmove) not properly defined."
             return(response)
+        
+    def CANCELtp(self):
+
+        if self.EXECUTING:
+            self.ROBOT.CANCEL()
+            self.EXECUTING = False
 
 # =============================================================================== #
 # CLASS -> TPClient:
@@ -177,8 +187,8 @@ class TPClient(Node):
 
         super().__init__("ros2srrcHMI_TPClient")
         
-        self.cli = self.create_client(Hmi, "ros2srrcHMI_TP")
-        self.req = Hmi.Request()
+        self.cli = self.create_client(Teachpendant, "ros2srrcHMI_TP")
+        self.req = Teachpendant.Request()
         
     def RobMove_EXECUTE(self, TYPE, SPEED, x, y, z, qx, qy, qz, qw): 
         

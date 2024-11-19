@@ -39,7 +39,7 @@ from PyQt5 import QtCore, QtGui, QtWidgets, uic
 from PyQt5.QtWidgets import *
 # Extra:
 import sys
-import datetime
+import datetime, time
 import rclpy
 import threading
 
@@ -124,12 +124,12 @@ class TPWindow(QWidget):
         # CAMERA + RobotState:
         
         # RobState NODE:
-        RSnode = rsSUB(self.RS_SIGNAL)
-        self.EXECUTOR.add_node(RSnode)
+        self.RSnode = rsSUB(self.RS_SIGNAL)
+        self.EXECUTOR.add_node(self.RSnode)
 
         # CAMERA NODE:
-        CAMnode = ImgSUB(self.CAMWindow, self.CAMWindow.width(), self.CAMWindow.height())
-        self.EXECUTOR.add_node(CAMnode)
+        self.CAMnode = ImgSUB(self.CAMWindow, self.CAMWindow.width(), self.CAMWindow.height())
+        self.EXECUTOR.add_node(self.CAMnode)
 
         # TPServer + TPClient:
         self.TPServer = TPServer(self)
@@ -187,7 +187,23 @@ class TPWindow(QWidget):
     # Execute if EDIT WINDOW is CLOSED:
     def closeEvent(self, *args, **kwargs):
 
+        self.TPServer.CANCELtp()
+        time.sleep(0.25)
+
+        self.EXECUTOR.remove_node(self.CAMnode)
+        #self.CAMnode.destroy_node()
+
+        self.EXECUTOR.remove_node(self.RSnode) 
+        #self.RSnode.destroy_node()
+    
+        self.EXECUTOR.remove_node(self.TPClient)
+        self.EXECUTOR.remove_node(self.TPServer)
+        self.TPClient.destroy_node()
+        self.TPServer.destroy_node()
+
         self.HMI.HMIWindow.removeWidget(self)
+        
+        self.EXECUTOR.add_node(self.MV.CAMnode)
         self.MV.show()
 
         self.AppendLOG("Window closed.")

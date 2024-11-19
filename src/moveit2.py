@@ -45,7 +45,7 @@ import threading
 
 # HMI Windows:
 from teachpendant import TPWindow
-#from programmanager import PMWindow
+from programmanager import PMWindow
 
 # FUNCTIONS:
 from functions.envlaunch import LAUNCH_MoveIt2
@@ -110,8 +110,8 @@ class MoveIt2Window(QWidget):
         # THREAD for CAMERA:
         # ROS 2 Executor:
         self.EXECUTOR = rclpy.executors.MultiThreadedExecutor()
-        CAMnode = ImgSUB(self.CAMWindow, self.CAMWindow.width(), self.CAMWindow.height())
-        self.EXECUTOR.add_node(CAMnode)
+        self.CAMnode = ImgSUB(self.CAMWindow, self.CAMWindow.width(), self.CAMWindow.height())
+        self.EXECUTOR.add_node(self.CAMnode)
         # Python Thread:
         T2 = threading.Thread(target=self.EXECUTOR.spin, daemon=True)
         T2.start()
@@ -142,10 +142,18 @@ class MoveIt2Window(QWidget):
     def LaunchTP(self):
         
         self.hide()
+
+        self.EXECUTOR.remove_node(self.CAMnode)
+
         self.HMI.HMIWindow.addWidget(TPWindow(self.HMI, self))
 
     def LaunchPM(self):
-        None
+        
+        self.hide()
+
+        self.EXECUTOR.remove_node(self.CAMnode)
+
+        self.HMI.HMIWindow.addWidget(PMWindow(self.HMI, self))
 
     # ========================================= # 
 
@@ -156,6 +164,9 @@ class MoveIt2Window(QWidget):
     def closeEvent(self, *args, **kwargs):
         
         CLOSE_MoveIt2()
+
+        self.EXECUTOR.shutdown()
+        rclpy.shutdown()
 
         self.HMI.HMIWindow.removeWidget(self)
         self.LAUNCH.show()

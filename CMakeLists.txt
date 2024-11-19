@@ -47,7 +47,8 @@ find_package(rosidl_default_generators REQUIRED)
 find_package(ros2srrc_data REQUIRED)
 
 set(srv_files
-  "srv/Hmi.srv"
+  "srv/Teachpendant.srv"
+  "srv/Programmanager.srv"
 )
 
 rosidl_generate_interfaces(${PROJECT_NAME}

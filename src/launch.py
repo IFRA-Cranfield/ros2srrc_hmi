@@ -40,6 +40,7 @@ from PyQt5.QtWidgets import *
 # Extra:
 import sys
 import datetime
+import rclpy
 
 # FUNCTIONS:
 from functions.configcheck import CHECK
@@ -115,7 +116,7 @@ class LaunchWindow(QWidget):
 
     def FN_Reset(self, LOG=True):
 
-        self.pkgINPUT.clear()
+        self.pkgINPUT.setText("ros2srrc_irb120")
         self.configFORM.clear()
         self.envFORM.clear()
 
@@ -201,6 +202,8 @@ class LaunchWindow(QWidget):
         self.LAUNCH()
 
     def LAUNCH(self):
+
+        rclpy.init(args=None)
         
         self.hide()
         

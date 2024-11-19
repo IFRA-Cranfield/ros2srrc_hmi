@@ -39,12 +39,6 @@ from PyQt5 import QtCore, QtGui, QtWidgets, uic
 from PyQt5.QtWidgets import *
 # Extra:
 import sys
-import rclpy
-import threading
-import asyncio
-
-# TPClient:
-from functions.tpclient import TPClient
 
 # ===================================================================================================== #
 # ===================================================================================================== #
@@ -99,6 +93,11 @@ class TPMain_Window(QWidget):
 
         self.hide()
 
+    def CancelTP(self, WINDOW):
+
+        self.TP.TPServer.CANCELtp()
+        WINDOW.RESET()
+
 # ===================================================================================================== #
 # ===================================================================================================== #
 
@@ -125,6 +124,7 @@ class RobMove_Window(QWidget):
         self.BackButton = self.findChild(QPushButton, "tp_RobMove_BackButton")
         self.Button_PTP = self.findChild(QPushButton, "tp_RobMove_ExecuteButton_PTP")
         self.Button_LIN = self.findChild(QPushButton, "tp_RobMove_ExecuteButton_LIN")
+        self.CancelButton = self.findChild(QPushButton, "tp_RobMove_CancelButton")
         # Inputs:
         self.x = self.findChild(QLineEdit, "tp_RobMove_x")
         self.y = self.findChild(QLineEdit, "tp_RobMove_y")
@@ -143,6 +143,7 @@ class RobMove_Window(QWidget):
         self.BackButton.clicked.connect(self.BACK)
         self.Button_PTP.clicked.connect(self.EXECUTE_PTP)
         self.Button_LIN.clicked.connect(self.EXECUTE_LIN)
+        self.CancelButton.clicked.connect(lambda: self.TPMain.CancelTP(self))
 
         # ===== PyQt WINDOW ===== #
         self.show()  
@@ -154,6 +155,7 @@ class RobMove_Window(QWidget):
         self.MODE = "PTP"
         self.Button_PTP.setEnabled(False)
         self.Button_LIN.setEnabled(False)
+        self.CancelButton.setEnabled(True)
 
         self.RobMove()
 
@@ -164,6 +166,7 @@ class RobMove_Window(QWidget):
         self.MODE = "LIN"
         self.Button_PTP.setEnabled(False)
         self.Button_LIN.setEnabled(False)
+        self.CancelButton.setEnabled(True)
 
         self.RobMove()
 
@@ -227,6 +230,7 @@ class RobMove_Window(QWidget):
 
         self.Button_PTP.setEnabled(True)
         self.Button_LIN.setEnabled(True)
+        self.CancelButton.setEnabled(False)
 
     # ========================================= # 
 
@@ -235,6 +239,8 @@ class RobMove_Window(QWidget):
 
     # Execute if EDIT WINDOW is CLOSED:
     def closeEvent(self, *args, **kwargs):
+
+        self.TP.TPServer.CANCELtp()
 
         self.TP.TPWindow.removeWidget(self)
         self.TPMain.show()
@@ -266,6 +272,7 @@ class MoveJ_Window(QWidget):
         # Button:
         self.BackButton = self.findChild(QPushButton, "tp_MoveJ_BackButton")
         self.ExecuteButton = self.findChild(QPushButton, "tp_MoveJ_ExecuteButton")
+        self.CancelButton = self.findChild(QPushButton, "tp_MoveJ_CancelButton")
         # Inputs:
         self.J1 = self.findChild(QLineEdit, "tp_MoveJ_J1")
         self.J2 = self.findChild(QLineEdit, "tp_MoveJ_J2")
@@ -283,6 +290,7 @@ class MoveJ_Window(QWidget):
         # Click Button:
         self.BackButton.clicked.connect(self.BACK)
         self.ExecuteButton.clicked.connect(self.Execute_MoveJ)
+        self.CancelButton.clicked.connect(lambda: self.TPMain.CancelTP(self))
 
         # ===== PyQt WINDOW ===== #
         self.show()  
@@ -292,6 +300,7 @@ class MoveJ_Window(QWidget):
         # 0. INIT:
         self.TP.AppendLOG("Executing MoveJ Robot Movement...")
         self.ExecuteButton.setEnabled(False)
+        self.CancelButton.setEnabled(True)
 
         # 1. CHECK INPUT:
         inputCHECK = True
@@ -357,6 +366,7 @@ class MoveJ_Window(QWidget):
         self.SPEED.setText("0.10")
 
         self.ExecuteButton.setEnabled(True)
+        self.CancelButton.setEnabled(False)
 
     # ========================================= # 
 
@@ -365,6 +375,8 @@ class MoveJ_Window(QWidget):
 
     # Execute if EDIT WINDOW is CLOSED:
     def closeEvent(self, *args, **kwargs):
+
+        self.TP.TPServer.CANCELtp()
 
         self.TP.TPWindow.removeWidget(self)
         self.TPMain.show()
@@ -396,6 +408,7 @@ class MoveR_Window(QWidget):
         # Button:
         self.BackButton = self.findChild(QPushButton, "tp_MoveR_BackButton")
         self.ExecuteButton = self.findChild(QPushButton, "tp_MoveR_ExecuteButton")
+        self.CancelButton = self.findChild(QPushButton, "tp_MoveR_CancelButton")
         # Inputs:
         self.JOINT = self.findChild(QComboBox, "tp_MoveR_Joint")
         self.VALUE = self.findChild(QLineEdit, "tp_MoveR_Value")
@@ -408,6 +421,7 @@ class MoveR_Window(QWidget):
         # Click Button:
         self.BackButton.clicked.connect(self.BACK)
         self.ExecuteButton.clicked.connect(self.Execute_MoveR)
+        self.CancelButton.clicked.connect(lambda: self.TPMain.CancelTP(self))
 
         # ===== PyQt WINDOW ===== #
         self.show()  
@@ -417,6 +431,7 @@ class MoveR_Window(QWidget):
         # 0. INIT:
         self.TP.AppendLOG("Executing MoveR Robot Movement...")
         self.ExecuteButton.setEnabled(False)
+        self.CancelButton.setEnabled(True)
 
         # 1. CHECK INPUT:
         inputCHECK = True
@@ -445,6 +460,7 @@ class MoveR_Window(QWidget):
         self.SPEED.setText("0.10")
 
         self.ExecuteButton.setEnabled(True)
+        self.CancelButton.setEnabled(False)
 
     # ========================================= # 
 
@@ -453,6 +469,8 @@ class MoveR_Window(QWidget):
 
     # Execute if EDIT WINDOW is CLOSED:
     def closeEvent(self, *args, **kwargs):
+
+        self.TP.TPServer.CANCELtp()
 
         self.TP.TPWindow.removeWidget(self)
         self.TPMain.show()
@@ -484,6 +502,7 @@ class MoveL_Window(QWidget):
         # Button:
         self.BackButton = self.findChild(QPushButton, "tp_MoveL_BackButton")
         self.ExecuteButton = self.findChild(QPushButton, "tp_MoveL_ExecuteButton")
+        self.CancelButton = self.findChild(QPushButton, "tp_MoveL_CancelButton")
         # Inputs:
         self.x = self.findChild(QLineEdit, "tp_MoveL_x")
         self.y = self.findChild(QLineEdit, "tp_MoveL_y")
@@ -497,6 +516,7 @@ class MoveL_Window(QWidget):
         # Click Button:
         self.BackButton.clicked.connect(self.BACK)
         self.ExecuteButton.clicked.connect(self.Execute_MoveL)
+        self.CancelButton.clicked.connect(lambda: self.TPMain.CancelTP(self))
 
         # ===== PyQt WINDOW ===== #
         self.show()  
@@ -506,6 +526,7 @@ class MoveL_Window(QWidget):
         # 0. INIT:
         self.TP.AppendLOG("Executing MoveL Robot Movement...")
         self.ExecuteButton.setEnabled(False)
+        self.CancelButton.setEnabled(True)
 
         # 1. CHECK INPUT:
         inputCHECK = True
@@ -544,6 +565,7 @@ class MoveL_Window(QWidget):
         self.SPEED.setText("0.10")
 
         self.ExecuteButton.setEnabled(True)
+        self.CancelButton.setEnabled(False)
 
     # ========================================= # 
 
@@ -552,6 +574,8 @@ class MoveL_Window(QWidget):
 
     # Execute if EDIT WINDOW is CLOSED:
     def closeEvent(self, *args, **kwargs):
+
+        self.TP.TPServer.CANCELtp()
 
         self.TP.TPWindow.removeWidget(self)
         self.TPMain.show()
@@ -583,6 +607,7 @@ class MoveROT_Window(QWidget):
         # Button:
         self.BackButton = self.findChild(QPushButton, "tp_MoveROT_BackButton")
         self.ExecuteButton = self.findChild(QPushButton, "tp_MoveROT_ExecuteButton")
+        self.CancelButton = self.findChild(QPushButton, "tp_MoveROT_CancelButton")
         # Inputs:
         self.yaw = self.findChild(QLineEdit, "tp_MoveROT_yaw")
         self.pitch = self.findChild(QLineEdit, "tp_MoveROT_pitch")
@@ -596,6 +621,7 @@ class MoveROT_Window(QWidget):
         # Click Button:
         self.BackButton.clicked.connect(self.BACK)
         self.ExecuteButton.clicked.connect(self.Execute_MoveROT)
+        self.CancelButton.clicked.connect(lambda: self.TPMain.CancelTP(self))
 
         # ===== PyQt WINDOW ===== #
         self.show()  
@@ -605,6 +631,7 @@ class MoveROT_Window(QWidget):
         # 0. INIT:
         self.TP.AppendLOG("Executing MoveROT Robot Movement...")
         self.ExecuteButton.setEnabled(False)
+        self.CancelButton.setEnabled(True)
 
         # 1. CHECK INPUT:
         inputCHECK = True
@@ -643,6 +670,7 @@ class MoveROT_Window(QWidget):
         self.SPEED.setText("0.10")
 
         self.ExecuteButton.setEnabled(True)
+        self.CancelButton.setEnabled(False)
 
     # ========================================= # 
 
@@ -651,6 +679,8 @@ class MoveROT_Window(QWidget):
 
     # Execute if EDIT WINDOW is CLOSED:
     def closeEvent(self, *args, **kwargs):
+
+        self.TP.TPServer.CANCELtp()
 
         self.TP.TPWindow.removeWidget(self)
         self.TPMain.show()
@@ -682,6 +712,7 @@ class MoveRP_Window(QWidget):
         # Button:
         self.BackButton = self.findChild(QPushButton, "tp_MoveRP_BackButton")
         self.ExecuteButton = self.findChild(QPushButton, "tp_MoveRP_ExecuteButton")
+        self.CancelButton = self.findChild(QPushButton, "tp_MoveRP_CancelButton")
         # Inputs:
         self.x = self.findChild(QLineEdit, "tp_MoveRP_x")
         self.y = self.findChild(QLineEdit, "tp_MoveRP_y")
@@ -700,6 +731,7 @@ class MoveRP_Window(QWidget):
         # Click Button:
         self.BackButton.clicked.connect(self.BACK)
         self.ExecuteButton.clicked.connect(self.Execute_MoveRP)
+        self.CancelButton.clicked.connect(lambda: self.TPMain.CancelTP(self))
 
         # ===== PyQt WINDOW ===== #
         self.show()  
@@ -709,6 +741,7 @@ class MoveRP_Window(QWidget):
         # 0. INIT:
         self.TP.AppendLOG("Executing MoveRP Robot Movement...")
         self.ExecuteButton.setEnabled(False)
+        self.CancelButton.setEnabled(True)
 
         # 1. CHECK INPUT:
         inputCHECK = True
@@ -764,6 +797,7 @@ class MoveRP_Window(QWidget):
         self.SPEED.setText("0.10")
 
         self.ExecuteButton.setEnabled(True)
+        self.CancelButton.setEnabled(False)
 
     # ========================================= # 
 
@@ -772,6 +806,8 @@ class MoveRP_Window(QWidget):
 
     # Execute if EDIT WINDOW is CLOSED:
     def closeEvent(self, *args, **kwargs):
+
+        self.TP.TPServer.CANCELtp()
 
         self.TP.TPWindow.removeWidget(self)
         self.TPMain.show()
@@ -847,6 +883,8 @@ class MoveG_Window(QWidget):
 
     # Execute if EDIT WINDOW is CLOSED:
     def closeEvent(self, *args, **kwargs):
+
+        self.TP.TPServer.CANCELtp()
 
         self.TP.TPWindow.removeWidget(self)
         self.TPMain.show()

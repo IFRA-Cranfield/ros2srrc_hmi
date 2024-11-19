@@ -54,7 +54,6 @@ class ImgSUB(Node):
         
         self.SubIMAGE = self.create_subscription(Image, "/HMI_camera/image_raw", self.CALLBACK_FN, 10)
 
-
         self.BRIDGE = CvBridge()
         self.LABEL = LABEL
         

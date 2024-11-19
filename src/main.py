@@ -77,8 +77,6 @@ class MainWindow(QMainWindow):
 # ======================================= MAIN ======================================== #
 # ===================================================================================== #
 
-rclpy.init(args=None)
-
 # Declare main window:
 app = QApplication(sys.argv)
 UIWindow = MainWindow()
