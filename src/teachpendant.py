@@ -61,7 +61,7 @@ class TPWindow(QWidget):
     LOG_SIGNAL = QtCore.pyqtSignal(str)
     RS_SIGNAL = QtCore.pyqtSignal(dict)
 
-    def __init__(self, HMIWindow, MoveIt2Window):
+    def __init__(self, HMIWindow, MoveIt2Window, WDW):
 
         # Initialise:
         super(TPWindow, self).__init__()
@@ -72,8 +72,15 @@ class TPWindow(QWidget):
         # ===== VARIABLES ===== #
         self.HMI = HMIWindow
         self.MV = MoveIt2Window
+        
         self.PACKAGE = self.MV.PACKAGE
         self.CONFIG = self.MV.CONFIG
+        
+        self.WDW = WDW
+        self.ROB = self.MV.ROB
+        self.EE = self.MV.EE
+
+        self.ObjectList = []
 
         self.EXECUTOR = self.MV.EXECUTOR
 

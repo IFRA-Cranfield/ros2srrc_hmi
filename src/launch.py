@@ -65,9 +65,14 @@ class LaunchWindow(QWidget):
 
         # ===== VARIABLES ===== #
         self.HMI = HMIWindow
-        self.ENV = None
+        
         self.PACKAGE = None
         self.CONFIG = None
+        
+        self.ROB = None
+        self.EE = None
+
+        self.ENV = None
         self.IP = None
 
         # ===== WIDGETS ===== #
@@ -130,7 +135,13 @@ class LaunchWindow(QWidget):
 
         self.PACKAGE = None
         self.CONFIG = None
+        
+        self.ROB = None
+        self.EE = None
+        
         self.ENV = None
+        self.IP = None
+        
         self.configRES = {}
 
         if LOG:
@@ -169,6 +180,9 @@ class LaunchWindow(QWidget):
         for x in self.configRES["ConfigList"]:
             if x["Name"] == self.configFORM.currentText():
                 self.CONFIG = x["ID"]
+                
+                self.ROB = x["ROB"]
+                self.EE = x["EE"]
 
         self.AppendLOG(self.CONFIG + " configuration selected.")
 

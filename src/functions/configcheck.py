@@ -67,6 +67,8 @@ def CHECK(pkg):
         config = {}
         config["ID"] = x["ID"]
         config["Name"] = x["Name"]
+        config["EE"] = x["ee"]
+        config["ROB"] = x["rob"]
 
         configLIST.append(config)
 

@@ -89,11 +89,6 @@
      <string>Robot Movement -&gt; MoveRP</string>
     </property>
    </item>
-   <item>
-    <property name="text">
-     <string>EE Movement -&gt; MoveG</string>
-    </property>
-   </item>
   </widget>
   <widget class="QPushButton" name="tp_main_Button">
    <property name="geometry">

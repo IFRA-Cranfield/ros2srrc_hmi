@@ -76,3 +76,11 @@ class ImgSUB(Node):
 
         except CvBridgeError as ERR:
             self.LABEL.setText("(cv_bridge): ERROR -> " + ERR)
+
+# =============================================================================== #
+# CLASS -> BrCAM:
+
+class BrCAM(Node):
+
+    def __init__(self, LABEL):
+        super().__init__("ros2srrcHMI_BrCAM")

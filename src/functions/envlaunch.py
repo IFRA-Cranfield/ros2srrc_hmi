@@ -149,6 +149,73 @@ def CLOSE_MoveIt2():
     os.system("pkill -f move") 
     os.system("pkill -f robmove") 
     os.system("pkill -f robpose")
-    os.system("pkill -f sequence") 
+    os.system("pkill -f rviz2") 
+    os.system("pkill -f ros2") 
+
+def LAUNCH_BringupABB(PACKAGE,CONFIG,IP):
+
+    SUBNode = LaunchSUB()
+    global MvLAUNCH_COMPLETE
+
+    CMD = "gnome-terminal -- ros2 launch ros2srrc_launch bringup_abb.launch.py package:=" + PACKAGE + " config:=" + CONFIG + " robot_ip:=" + IP + " hmi:=True"
+    
+    PROCESS = subprocess.Popen(CMD, shell=True)
+    MvLAUNCH_COMPLETE = False
+
+    T = time.time()
+
+    while (time.time() < T + 30.0):
+        
+        rclpy.spin_once(SUBNode)
+        
+        if MvLAUNCH_COMPLETE:
+            
+            # SUCCESS:
+            SUBNode.destroy_node()
+            del SUBNode
+            return(True)
+
+    # NO SUCCESS:
+    SUBNode.destroy_node()
+    del SUBNode
+    return(False)
+
+def LAUNCH_BringupUR(PACKAGE,CONFIG,IP):
+
+    SUBNode = LaunchSUB()
+    global MvLAUNCH_COMPLETE
+
+    CMD = "gnome-terminal -- ros2 launch ros2srrc_launch bringup_ur.launch.py package:=" + PACKAGE + " config:=" + CONFIG + " robot_ip:=" + IP + " hmi:=True"
+    
+    PROCESS = subprocess.Popen(CMD, shell=True)
+    MvLAUNCH_COMPLETE = False
+
+    T = time.time()
+
+    while (time.time() < T + 30.0):
+        
+        rclpy.spin_once(SUBNode)
+        
+        if MvLAUNCH_COMPLETE:
+            
+            # SUCCESS:
+            SUBNode.destroy_node()
+            del SUBNode
+            return(True)
+
+    # NO SUCCESS:
+    SUBNode.destroy_node()
+    del SUBNode
+    return(False)
+
+def CLOSE_Bringup():
+
+    os.system("pkill -f ros2_control_node")  
+    os.system("pkill -f robot_state_publisher")  
+    os.system("pkill -f static_transform_publisher") 
+    os.system("pkill -f move_group") 
+    os.system("pkill -f move") 
+    os.system("pkill -f robmove") 
+    os.system("pkill -f robpose")
     os.system("pkill -f rviz2") 
     os.system("pkill -f ros2") 

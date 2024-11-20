@@ -70,8 +70,12 @@ class MoveIt2Window(QWidget):
         # ===== VARIABLES ===== #
         self.HMI = HMIWindow
         self.LAUNCH = LaunchWindow
+        
         self.PACKAGE = self.LAUNCH.PACKAGE
         self.CONFIG = self.LAUNCH.CONFIG
+        
+        self.ROB = self.LAUNCH.ROB
+        self.EE = self.LAUNCH.EE
 
         # ===== WIDGETS ===== #
         # Button:
@@ -137,7 +141,7 @@ class MoveIt2Window(QWidget):
             self.PMButton.setEnabled(True)
 
         else:
-            self.LOG_SIGNAL.emit("ERROR launching Gz+Mv!2 Environment. Please close this window and try again.")
+            self.LOG_SIGNAL.emit("ERROR launching Gz+Mv!2 Environment (TIMEOUT). Please close this window and try again.")
 
     def LaunchTP(self):
         
@@ -145,7 +149,7 @@ class MoveIt2Window(QWidget):
 
         self.EXECUTOR.remove_node(self.CAMnode)
 
-        self.HMI.HMIWindow.addWidget(TPWindow(self.HMI, self))
+        self.HMI.HMIWindow.addWidget(TPWindow(self.HMI, self, "MoveIt!2"))
 
     def LaunchPM(self):
         

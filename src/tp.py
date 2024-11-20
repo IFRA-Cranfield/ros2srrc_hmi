@@ -40,6 +40,9 @@ from PyQt5.QtWidgets import *
 # Extra:
 import sys
 
+# EEForm:
+from functions.getEE import LoadEEForm
+
 # ===================================================================================================== #
 # ===================================================================================================== #
 
@@ -58,11 +61,19 @@ class TPMain_Window(QWidget):
         # ===== VARIABLES ===== #
         self.TP = TPWindow
 
+        self.WDW = self.TP.WDW
+        self.ROB = self.TP.ROB
+        self.EE = self.TP.EE
+
         # ===== WIDGETS ===== #
         # Button:
         self.Button = self.findChild(QPushButton, "tp_main_Button")
         # Form:
         self.Form = self.findChild(QComboBox, "tp_main_FORM")
+
+        OPTIONS = LoadEEForm(self.EE,self.WDW)
+        for x in OPTIONS:
+            self.Form.addItem(x)
 
         # ===== FUNCTIONS ===== #
         # Click Button:
@@ -88,8 +99,23 @@ class TPMain_Window(QWidget):
             self.TP.TPWindow.addWidget(MoveROT_Window(self.TP, self))
         elif MODE == "Robot Movement -> MoveRP":
             self.TP.TPWindow.addWidget(MoveRP_Window(self.TP, self))
-        elif MODE == "EE Movement -> MoveG":
+        
+        elif MODE == "End Effector -> MoveG":
             self.TP.TPWindow.addWidget(MoveG_Window(self.TP, self))
+
+        elif MODE == "End Effector -> Parallel Gripper":
+            self.TP.TPWindow.addWidget(PG_Window(self.TP, self))
+        elif MODE == "End Effector -> Vacuum Gripper":
+            self.TP.TPWindow.addWidget(VG_Window(self.TP, self))
+        
+        elif MODE == "End Effector -> Schunk Gripper (ABB)":
+            self.TP.TPWindow.addWidget(Schunk_Window(self.TP, self))
+        elif MODE == "End Effector -> Vacuum Gripper (ABB)":
+            self.TP.TPWindow.addWidget(VGR_Window(self.TP, self))
+        elif MODE == "End Effector -> Zimmer GPP5010nc Gripper (ABB)":
+            self.TP.TPWindow.addWidget(Zimmer_Window(self.TP, self))
+        elif MODE == "End Effector -> Robotiq Gripper (UR)":
+            self.TP.TPWindow.addWidget(Robotiq_Window(self.TP, self))
 
         self.hide()
 
@@ -245,7 +271,7 @@ class RobMove_Window(QWidget):
         self.TP.TPWindow.removeWidget(self)
         self.TPMain.show()
 
-        self.TP.AppendLOG("RobMove closed.")
+        self.TP.AppendLOG("RobMove window closed.")
 
 # ===================================================================================================== #
 # ===================================================================================================== #
@@ -381,7 +407,7 @@ class MoveJ_Window(QWidget):
         self.TP.TPWindow.removeWidget(self)
         self.TPMain.show()
 
-        self.TP.AppendLOG("MoveJ closed.")
+        self.TP.AppendLOG("MoveJ window closed.")
 
 # ===================================================================================================== #
 # ===================================================================================================== #
@@ -475,7 +501,7 @@ class MoveR_Window(QWidget):
         self.TP.TPWindow.removeWidget(self)
         self.TPMain.show()
 
-        self.TP.AppendLOG("MoveR closed.")
+        self.TP.AppendLOG("MoveR window closed.")
 
 # ===================================================================================================== #
 # ===================================================================================================== #
@@ -580,7 +606,7 @@ class MoveL_Window(QWidget):
         self.TP.TPWindow.removeWidget(self)
         self.TPMain.show()
 
-        self.TP.AppendLOG("MoveL closed.")
+        self.TP.AppendLOG("MoveL window closed.")
 
 # ===================================================================================================== #
 # ===================================================================================================== #
@@ -685,7 +711,7 @@ class MoveROT_Window(QWidget):
         self.TP.TPWindow.removeWidget(self)
         self.TPMain.show()
 
-        self.TP.AppendLOG("MoveROT closed.")
+        self.TP.AppendLOG("MoveROT window closed.")
 
 # ===================================================================================================== #
 # ===================================================================================================== #
@@ -812,7 +838,7 @@ class MoveRP_Window(QWidget):
         self.TP.TPWindow.removeWidget(self)
         self.TPMain.show()
 
-        self.TP.AppendLOG("MoveRP closed.")
+        self.TP.AppendLOG("MoveRP window closed.")
 
 # ===================================================================================================== #
 # ===================================================================================================== #
@@ -866,11 +892,11 @@ class MoveG_Window(QWidget):
 
     def Execute_MoveG(self):
 
-        # 0. INIT:
+        # INIT:
         self.TP.AppendLOG("Executing MoveG Robot Movement...")
         self.ExecuteButton.setEnabled(False)
 
-        # 2. EXECUTE MoveG MOVEMENT:
+        # EXECUTE MoveG MOVEMENT:
         self.TP.TPClient.MoveG_EXECUTE(float(self.SLIDER.value()))
 
     def RESET(self):
@@ -889,7 +915,569 @@ class MoveG_Window(QWidget):
         self.TP.TPWindow.removeWidget(self)
         self.TPMain.show()
 
-        self.TP.AppendLOG("MoveG closed.")
+        self.TP.AppendLOG("MoveG window closed.")
+
+# ===================================================================================================== #
+# ===================================================================================================== #
+
+# PG WINDOW:
+
+class PG_Window(QWidget):
+
+    def __init__(self, TPWindow, TPMainWindow):
+
+        # Initialise:
+        super(PG_Window, self).__init__()
+
+        # Load the .ui file:
+        uic.loadUi("../ui/tp_pg.ui", self)
+
+        # ===== VARIABLES ===== #
+        self.TP = TPWindow
+        self.TPMain = TPMainWindow
+
+        self.TP.RST(self)
+
+        # ===== WIDGETS ===== #
+        # Button:
+        self.BackButton = self.findChild(QPushButton, "tp_pg_BackButton")
+        self.CloseButton = self.findChild(QPushButton, "tp_pg_CloseButton")
+        self.OpenButton = self.findChild(QPushButton, "tp_pg_OpenButton")
+        # Inputs:
+        self.SLIDER = self.findChild(QSlider, "tp_pg_slider")
+        self.ThresholdValue = self.findChild(QLabel, "tp_pg_sliderVAL")
+
+        # INITIALISE:
+        self.RESET()
+
+        # ===== FUNCTIONS ===== #
+        # Click Button:
+        self.BackButton.clicked.connect(self.BACK)
+        self.CloseButton.clicked.connect(self.Execute_PGClose)
+        self.OpenButton.clicked.connect(self.Execute_PGOpen)
+        # QSlider:
+        self.SLIDER.setMinimum(0)
+        self.SLIDER.setMaximum(100)
+        self.SLIDER.setSingleStep(1)
+        self.SLIDER.valueChanged.connect(self.FN_SliderChange)
+
+        # ===== PyQt WINDOW ===== #
+        self.show()  
+
+    def FN_SliderChange(self):
+        
+        self.Threshold = self.SLIDER.value()
+        self.ThresholdValue.setText(str(self.Threshold) + "%")
+
+    def Execute_PGClose(self):
+
+        # INIT:
+        self.TP.AppendLOG("Executing PG-Close...")
+        self.CloseButton.setEnabled(False)
+        self.OpenButton.setEnabled(False)
+
+        # EXECUTE:
+        self.TP.TPClient.PG_EXECUTE("CLOSE", float(self.SLIDER.value()))
+
+    def Execute_PGOpen(self):
+
+        # INIT:
+        self.TP.AppendLOG("Executing PG-Open...")
+        self.CloseButton.setEnabled(False)
+        self.OpenButton.setEnabled(False)
+
+        # EXECUTE:
+        self.TP.TPClient.PG_EXECUTE("OPEN", 0.0)
+
+    def RESET(self):
+        self.CloseButton.setEnabled(True)
+        self.OpenButton.setEnabled(True)
+
+    # ========================================= # 
+
+    def BACK(self):
+        self.close()
+
+    # Execute if EDIT WINDOW is CLOSED:
+    def closeEvent(self, *args, **kwargs):
+
+        self.TP.TPServer.CANCELtp()
+
+        self.TP.TPWindow.removeWidget(self)
+        self.TPMain.show()
+
+        self.TP.AppendLOG("PG window closed.")
+
+# ===================================================================================================== #
+# ===================================================================================================== #
+
+# ===================================================================================================== #
+# ===================================================================================================== #
+
+# VG WINDOW:
+
+class VG_Window(QWidget):
+
+    def __init__(self, TPWindow, TPMainWindow):
+
+        # Initialise:
+        super(VG_Window, self).__init__()
+
+        # Load the .ui file:
+        uic.loadUi("../ui/tp_vg.ui", self)
+
+        # ===== VARIABLES ===== #
+        self.TP = TPWindow
+        self.TPMain = TPMainWindow
+
+        self.TP.RST(self)
+
+        # ===== WIDGETS ===== #
+        # Button:
+        self.BackButton = self.findChild(QPushButton, "tp_vg_BackButton")
+        self.ActivateButton = self.findChild(QPushButton, "tp_vg_ACTIVATE")
+        self.DeactivateButton = self.findChild(QPushButton, "tp_vg_DEACTIVATE")
+
+        # INITIALISE:
+        self.RESET()
+
+        # ===== FUNCTIONS ===== #
+        # Click Button:
+        self.BackButton.clicked.connect(self.BACK)
+        self.ActivateButton.clicked.connect(self.Execute_VGActivate)
+        self.DeactivateButton.clicked.connect(self.Execute_VGDeactivate)
+
+        # ===== PyQt WINDOW ===== #
+        self.show()  
+
+    def Execute_VGActivate(self):
+
+        # INIT:
+        self.TP.AppendLOG("Executing VG-Activate...")
+        self.ActivateButton.setEnabled(False)
+        self.DeactivateButton.setEnabled(False)
+
+        # EXECUTE:
+        self.TP.TPClient.VG_EXECUTE("ACTIVATE")
+
+    def Execute_VGDeactivate(self):
+
+        # INIT:
+        self.TP.AppendLOG("Executing VG-Deactivate...")
+        self.ActivateButton.setEnabled(False)
+        self.DeactivateButton.setEnabled(False)
+
+        # EXECUTE:
+        self.TP.TPClient.VG_EXECUTE("DEACTIVATE")
+
+    def RESET(self):
+        self.ActivateButton.setEnabled(True)
+        self.DeactivateButton.setEnabled(True)
+
+    # ========================================= # 
+
+    def BACK(self):
+        self.close()
+
+    # Execute if EDIT WINDOW is CLOSED:
+    def closeEvent(self, *args, **kwargs):
+
+        self.TP.TPServer.CANCELtp()
+
+        self.TP.TPWindow.removeWidget(self)
+        self.TPMain.show()
+
+        self.TP.AppendLOG("VG window closed.")
+
+# ===================================================================================================== #
+# ===================================================================================================== #
+
+# VG WINDOW:
+
+class VGR_Window(QWidget):
+
+    def __init__(self, TPWindow, TPMainWindow):
+
+        # Initialise:
+        super(VGR_Window, self).__init__()
+
+        # Load the .ui file:
+        uic.loadUi("../ui/tp_vgr.ui", self)
+
+        # ===== VARIABLES ===== #
+        self.TP = TPWindow
+        self.TPMain = TPMainWindow
+
+        self.TP.RST(self)
+
+        # ===== WIDGETS ===== #
+        # Button:
+        self.BackButton = self.findChild(QPushButton, "tp_vgr_BackButton")
+        self.ActivateButton = self.findChild(QPushButton, "tp_vgr_ACTIVATE")
+        self.DeactivateButton = self.findChild(QPushButton, "tp_vgr_DEACTIVATE")
+
+        # INITIALISE:
+        self.RESET()
+
+        # ===== FUNCTIONS ===== #
+        # Click Button:
+        self.BackButton.clicked.connect(self.BACK)
+        self.ActivateButton.clicked.connect(self.Execute_VGActivate)
+        self.DeactivateButton.clicked.connect(self.Execute_VGDeactivate)
+
+        # ===== PyQt WINDOW ===== #
+        self.show()  
+
+    def Execute_VGActivate(self):
+
+        # INIT:
+        self.TP.AppendLOG("Executing VG(ABB)-Activate...")
+        self.ActivateButton.setEnabled(False)
+        self.DeactivateButton.setEnabled(False)
+
+        # EXECUTE:
+        self.TP.TPClient.VGR_ABB_EXECUTE("ACTIVATE")
+
+    def Execute_VGDeactivate(self):
+
+        # INIT:
+        self.TP.AppendLOG("Executing VG(ABB)-Deactivate...")
+        self.ActivateButton.setEnabled(False)
+        self.DeactivateButton.setEnabled(False)
+
+        # EXECUTE:
+        self.TP.TPClient.VGR_ABB_EXECUTE("DEACTIVATE")
+
+    def RESET(self):
+        self.ActivateButton.setEnabled(True)
+        self.DeactivateButton.setEnabled(True)
+
+    # ========================================= # 
+
+    def BACK(self):
+        self.close()
+
+    # Execute if EDIT WINDOW is CLOSED:
+    def closeEvent(self, *args, **kwargs):
+
+        self.TP.TPServer.CANCELtp()
+
+        self.TP.TPWindow.removeWidget(self)
+        self.TPMain.show()
+
+        self.TP.AppendLOG("VG(ABB) window closed.")
+
+# ===================================================================================================== #
+# ===================================================================================================== #
+
+# VG WINDOW:
+
+class VGR_Window(QWidget):
+
+    def __init__(self, TPWindow, TPMainWindow):
+
+        # Initialise:
+        super(VGR_Window, self).__init__()
+
+        # Load the .ui file:
+        uic.loadUi("../ui/tp_vgr.ui", self)
+
+        # ===== VARIABLES ===== #
+        self.TP = TPWindow
+        self.TPMain = TPMainWindow
+
+        self.TP.RST(self)
+
+        # ===== WIDGETS ===== #
+        # Button:
+        self.BackButton = self.findChild(QPushButton, "tp_vgr_BackButton")
+        self.ActivateButton = self.findChild(QPushButton, "tp_vgr_ACTIVATE")
+        self.DeactivateButton = self.findChild(QPushButton, "tp_vgr_DEACTIVATE")
+
+        # INITIALISE:
+        self.RESET()
+
+        # ===== FUNCTIONS ===== #
+        # Click Button:
+        self.BackButton.clicked.connect(self.BACK)
+        self.ActivateButton.clicked.connect(self.Execute_VGActivate)
+        self.DeactivateButton.clicked.connect(self.Execute_VGDeactivate)
+
+        # ===== PyQt WINDOW ===== #
+        self.show()  
+
+    def Execute_VGActivate(self):
+
+        # INIT:
+        self.TP.AppendLOG("Executing VG(ABB)-Activate...")
+        self.ActivateButton.setEnabled(False)
+        self.DeactivateButton.setEnabled(False)
+
+        # EXECUTE:
+        self.TP.TPClient.VGR_ABB_EXECUTE("ACTIVATE")
+
+    def Execute_VGDeactivate(self):
+
+        # INIT:
+        self.TP.AppendLOG("Executing VG(ABB)-Deactivate...")
+        self.ActivateButton.setEnabled(False)
+        self.DeactivateButton.setEnabled(False)
+
+        # EXECUTE:
+        self.TP.TPClient.VGR_ABB_EXECUTE("DEACTIVATE")
+
+    def RESET(self):
+        self.ActivateButton.setEnabled(True)
+        self.DeactivateButton.setEnabled(True)
+
+    # ========================================= # 
+
+    def BACK(self):
+        self.close()
+
+    # Execute if EDIT WINDOW is CLOSED:
+    def closeEvent(self, *args, **kwargs):
+
+        self.TP.TPServer.CANCELtp()
+
+        self.TP.TPWindow.removeWidget(self)
+        self.TPMain.show()
+
+        self.TP.AppendLOG("VG(ABB) window closed.")
+
+# ===================================================================================================== #
+# ===================================================================================================== #
+
+# SCHUNK WINDOW:
+
+class Schunk_Window(QWidget):
+
+    def __init__(self, TPWindow, TPMainWindow):
+
+        # Initialise:
+        super(Schunk_Window, self).__init__()
+
+        # Load the .ui file:
+        uic.loadUi("../ui/tp_schunk.ui", self)
+
+        # ===== VARIABLES ===== #
+        self.TP = TPWindow
+        self.TPMain = TPMainWindow
+
+        self.TP.RST(self)
+
+        # ===== WIDGETS ===== #
+        # Button:
+        self.BackButton = self.findChild(QPushButton, "tp_schunk_BackButton")
+        self.CloseButton = self.findChild(QPushButton, "tp_schunk_CLOSE")
+        self.OpenButton = self.findChild(QPushButton, "tp_schunk_OPEN")
+
+        # INITIALISE:
+        self.RESET()
+
+        # ===== FUNCTIONS ===== #
+        # Click Button:
+        self.BackButton.clicked.connect(self.BACK)
+        self.CloseButton.clicked.connect(self.Execute_Close)
+        self.OpenButton.clicked.connect(self.Execute_Open)
+
+        # ===== PyQt WINDOW ===== #
+        self.show()  
+
+    def Execute_Close(self):
+
+        # INIT:
+        self.TP.AppendLOG("Executing Schunk(ABB)-Close...")
+        self.CloseButton.setEnabled(False)
+        self.OpenButton.setEnabled(False)
+
+        # EXECUTE:
+        self.TP.TPClient.SCHUNK_ABB_EXECUTE("CLOSE")
+
+    def Execute_Open(self):
+
+        # INIT:
+        self.TP.AppendLOG("Executing Schunk(ABB)-Open...")
+        self.CloseButton.setEnabled(False)
+        self.OpenButton.setEnabled(False)
+
+        # EXECUTE:
+        self.TP.TPClient.SCHUNK_ABB_EXECUTE("OPEN")
+
+    def RESET(self):
+        self.CloseButton.setEnabled(True)
+        self.OpenButton.setEnabled(True)
+
+    # ========================================= # 
+
+    def BACK(self):
+        self.close()
+
+    # Execute if EDIT WINDOW is CLOSED:
+    def closeEvent(self, *args, **kwargs):
+
+        self.TP.TPServer.CANCELtp()
+
+        self.TP.TPWindow.removeWidget(self)
+        self.TPMain.show()
+
+        self.TP.AppendLOG("Schunk(ABB) window closed.")
+
+# ===================================================================================================== #
+# ===================================================================================================== #
+
+# ZIMMER WINDOW:
+
+class Zimmer_Window(QWidget):
+
+    def __init__(self, TPWindow, TPMainWindow):
+
+        # Initialise:
+        super(Zimmer_Window, self).__init__()
+
+        # Load the .ui file:
+        uic.loadUi("../ui/tp_zimmer.ui", self)
+
+        # ===== VARIABLES ===== #
+        self.TP = TPWindow
+        self.TPMain = TPMainWindow
+
+        self.TP.RST(self)
+
+        # ===== WIDGETS ===== #
+        # Button:
+        self.BackButton = self.findChild(QPushButton, "tp_zimmer_BackButton")
+        self.CloseButton = self.findChild(QPushButton, "tp_zimmer_CLOSE")
+        self.OpenButton = self.findChild(QPushButton, "tp_zimmer_OPEN")
+
+        # INITIALISE:
+        self.RESET()
+
+        # ===== FUNCTIONS ===== #
+        # Click Button:
+        self.BackButton.clicked.connect(self.BACK)
+        self.CloseButton.clicked.connect(self.Execute_Close)
+        self.OpenButton.clicked.connect(self.Execute_Open)
+
+        # ===== PyQt WINDOW ===== #
+        self.show()  
+
+    def Execute_Close(self):
+
+        # INIT:
+        self.TP.AppendLOG("Executing Zimmer(ABB)-Close...")
+        self.CloseButton.setEnabled(False)
+        self.OpenButton.setEnabled(False)
+
+        # EXECUTE:
+        self.TP.TPClient.ZIMMER_ABB_EXECUTE("CLOSE")
+
+    def Execute_Open(self):
+
+        # INIT:
+        self.TP.AppendLOG("Executing Zimmer(ABB)-Open...")
+        self.CloseButton.setEnabled(False)
+        self.OpenButton.setEnabled(False)
+
+        # EXECUTE:
+        self.TP.TPClient.ZIMMER_ABB_EXECUTE("OPEN")
+
+    def RESET(self):
+        self.CloseButton.setEnabled(True)
+        self.OpenButton.setEnabled(True)
+
+    # ========================================= # 
+
+    def BACK(self):
+        self.close()
+
+    # Execute if EDIT WINDOW is CLOSED:
+    def closeEvent(self, *args, **kwargs):
+
+        self.TP.TPServer.CANCELtp()
+
+        self.TP.TPWindow.removeWidget(self)
+        self.TPMain.show()
+
+        self.TP.AppendLOG("Zimmer(ABB) window closed.")
+
+# ===================================================================================================== #
+# ===================================================================================================== #
+
+# ROBOTIQ WINDOW:
+
+class Robotiq_Window(QWidget):
+
+    def __init__(self, TPWindow, TPMainWindow):
+
+        # Initialise:
+        super(Robotiq_Window, self).__init__()
+
+        # Load the .ui file:
+        uic.loadUi("../ui/tp_robotiq.ui", self)
+
+        # ===== VARIABLES ===== #
+        self.TP = TPWindow
+        self.TPMain = TPMainWindow
+
+        self.TP.RST(self)
+
+        # ===== WIDGETS ===== #
+        # Button:
+        self.BackButton = self.findChild(QPushButton, "tp_robotiq_BackButton")
+        self.CloseButton = self.findChild(QPushButton, "tp_robotiq_CLOSE")
+        self.OpenButton = self.findChild(QPushButton, "tp_robotiq_OPEN")
+
+        # INITIALISE:
+        self.RESET()
+
+        # ===== FUNCTIONS ===== #
+        # Click Button:
+        self.BackButton.clicked.connect(self.BACK)
+        self.CloseButton.clicked.connect(self.Execute_Close)
+        self.OpenButton.clicked.connect(self.Execute_Open)
+
+        # ===== PyQt WINDOW ===== #
+        self.show()  
+
+    def Execute_Close(self):
+
+        # INIT:
+        self.TP.AppendLOG("Executing Robotiq(UR)-Close...")
+        self.CloseButton.setEnabled(False)
+        self.OpenButton.setEnabled(False)
+
+        # EXECUTE:
+        self.TP.TPClient.ROBOTIQ_UR_EXECUTE("CLOSE")
+
+    def Execute_Open(self):
+
+        # INIT:
+        self.TP.AppendLOG("Executing Robotiq(UR)-Open...")
+        self.CloseButton.setEnabled(False)
+        self.OpenButton.setEnabled(False)
+
+        # EXECUTE:
+        self.TP.TPClient.ROBOTIQ_UR_EXECUTE("OPEN")
+
+    def RESET(self):
+        self.CloseButton.setEnabled(True)
+        self.OpenButton.setEnabled(True)
+
+    # ========================================= # 
+
+    def BACK(self):
+        self.close()
+
+    # Execute if EDIT WINDOW is CLOSED:
+    def closeEvent(self, *args, **kwargs):
+
+        self.TP.TPServer.CANCELtp()
+
+        self.TP.TPWindow.removeWidget(self)
+        self.TPMain.show()
+
+        self.TP.AppendLOG("Robotiq(UR) window closed.")
 
 # ===================================================================================================== #
 # ===================================================================================================== #

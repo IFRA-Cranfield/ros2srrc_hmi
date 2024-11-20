@@ -57,6 +57,9 @@ PATH_robot = PATH + "/robot"
 sys.path.append(PATH_robot)
 from robot import RBT
 
+# GetEEClient Function:
+from functions.getEE import getEEClient
+
 # =============================================================================== #
 # CLASS -> TPServer:
 
@@ -67,13 +70,28 @@ class TPServer(Node):
         super().__init__('ros2srrcHMI_TPServer')                                                    
         self.srv = self.create_service(Teachpendant, "ros2srrcHMI_TP", self.service_Callback)   
 
-        # Initialise ros2srrc PYTHON CLIENTS:
-        self.ROBOT = RBT()   
-
         # Initialise -> WINDOW:
         self.WINDOW = WINDOW
 
+        # Initialise ros2srrc PYTHON CLIENTS:
+        
+        # Robot:
+        self.ROBOT = RBT()   
+        
+        # End Effector:
+        if len(self.WINDOW.ObjectList) == 0:
+            self.EndEffector = getEEClient(self.WINDOW.ROB, self.WINDOW.EE, self.WINDOW.WDW, None)
+        else:
+            self.EndEffector = getEEClient(self.WINDOW.ROB, self.WINDOW.EE, self.WINDOW.WDW, self.WINDOW.ObjectList)
+
         self.EXECUTING = False
+
+    def initEE(self):
+        del self.EndEffector
+        if len(self.WINDOW.ObjectList) == 0:
+            self.EndEffector = getEEClient(self.WINDOW.ROB, self.WINDOW.EE, self.WINDOW.WDW, None)
+        else:
+            self.EndEffector = getEEClient(self.WINDOW.ROB, self.WINDOW.EE, self.WINDOW.WDW, self.WINDOW.ObjectList)
 
     def service_Callback(self, request, response):
 
@@ -143,9 +161,6 @@ class TPServer(Node):
                 response.result = "ERROR: Move action execution requested but action type not properly defined."
                 return(response)
 
-            response.result = RES["Message"]
-            return(response)
-
         # ROBMOVE:
         elif request.type == "RobMove":
 
@@ -164,13 +179,76 @@ class TPServer(Node):
             self.WINDOW.LOG_SIGNAL.emit(RES["Message"])
             self.WINDOW.RESET()
 
-            response.result = RES["Message"]
-            return(response)
+        # END-EFFECTOR EXECUTIONS:
+        elif request.type == "ParallelGripper":
 
-        # MORE TB ADDED in the future.
+            if request.action == "CLOSE":
+                RES = self.EndEffector.CLOSE(request.moveg)
+            else:
+                RES = self.EndEffector.OPEN()
+
+            self.WINDOW.LOG_SIGNAL.emit(RES["Message"])
+            self.WINDOW.RESET()
+
+        elif request.type == "VacuumGripper":
+
+            if request.action == "ACTIVATE":
+                RES = self.EndEffector.ACTIVATE()
+            else:
+                RES = self.EndEffector.DEACTIVATE()
+
+            self.WINDOW.LOG_SIGNAL.emit(RES["Message"])
+            self.WINDOW.RESET()
+
+        elif request.type == "EGP64/ABB":
+
+            if request.action == "CLOSE":
+                RES = self.EndEffector.CLOSE()
+            else:
+                RES = self.EndEffector.OPEN()
+
+            self.WINDOW.LOG_SIGNAL.emit(RES["Message"])
+            self.WINDOW.RESET()
+
+        elif request.type == "GPP5010NC/ABB":
+
+            if request.action == "CLOSE":
+                RES = self.EndEffector.CLOSE()
+            else:
+                RES = self.EndEffector.OPEN()
+
+            self.WINDOW.LOG_SIGNAL.emit(RES["Message"])
+            self.WINDOW.RESET()
+
+        elif request.type == "vgr/ABB":
+
+            if request.action == "ACTIVATE":
+                RES = self.EndEffector.ACTIVATE()
+            else:
+                RES = self.EndEffector.DEACTIVATE()
+
+            self.WINDOW.LOG_SIGNAL.emit(RES["Message"])
+            self.WINDOW.RESET()
+
+        elif request.type == "RobotiqHandE/UR":
+
+            if request.action == "CLOSE":
+                RES = self.EndEffector.CLOSE()
+            else:
+                RES = self.EndEffector.OPEN()
+
+            self.WINDOW.LOG_SIGNAL.emit(RES["Message"])
+            self.WINDOW.RESET()
+
+        # ELSE -> ERROR:
         else:
             response.result = "ERROR: Action type (Move/Robmove) not properly defined."
+            self.EXECUTING = False
             return(response)
+
+        response.result = RES["Message"]
+        self.EXECUTING = False
+        return(response)
         
     def CANCELtp(self):
 
@@ -296,4 +374,44 @@ class TPClient(Node):
         self.req.speed = 1.0
         self.req.moveg = VALUE
 
+        self.future = self.cli.call_async(self.req)
+
+    def PG_EXECUTE(self, ACTION, VALUE):
+
+        self.req.type = "ParallelGripper"
+        self.req.action = ACTION
+        
+        if ACTION == "CLOSE":
+            self.req.moveg = VALUE
+
+        self.future = self.cli.call_async(self.req)
+
+    def VG_EXECUTE(self, ACTION):
+
+        self.req.type = "VacuumGripper"
+        self.req.action = ACTION
+        self.future = self.cli.call_async(self.req)
+
+    def SCHUNK_ABB_EXECUTE(self, ACTION):
+
+        self.req.type = "EGP64/ABB"
+        self.req.action = ACTION
+        self.future = self.cli.call_async(self.req)
+
+    def ZIMMER_ABB_EXECUTE(self, ACTION):
+
+        self.req.type = "GPP5010NC/ABB"
+        self.req.action = ACTION
+        self.future = self.cli.call_async(self.req)
+
+    def VGR_ABB_EXECUTE(self, ACTION):
+
+        self.req.type = "vgr/ABB"
+        self.req.action = ACTION
+        self.future = self.cli.call_async(self.req)
+
+    def ROBOTIQ_UR_EXECUTE(self, ACTION):
+
+        self.req.type = "RobotiqHandE/UR"
+        self.req.action = ACTION
         self.future = self.cli.call_async(self.req)
