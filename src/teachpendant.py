@@ -80,7 +80,7 @@ class TPWindow(QWidget):
         self.ROB = self.MV.ROB
         self.EE = self.MV.EE
 
-        self.ObjectList = []
+        self.ObjectList = self.MV.ObjectList
 
         self.EXECUTOR = self.MV.EXECUTOR
 

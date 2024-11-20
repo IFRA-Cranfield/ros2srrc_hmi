@@ -46,6 +46,7 @@ import threading
 # HMI Windows:
 from teachpendant import TPWindow
 from programmanager import PMWindow
+from objectmgmt import OMWindow
 
 # FUNCTIONS:
 from functions.envlaunch import LAUNCH_MoveIt2
@@ -77,14 +78,18 @@ class MoveIt2Window(QWidget):
         self.ROB = self.LAUNCH.ROB
         self.EE = self.LAUNCH.EE
 
+        self.ObjectList = []
+
         # ===== WIDGETS ===== #
         # Button:
         self.BackButton = self.findChild(QPushButton, "moveit2_BackButton")
         self.TPButton = self.findChild(QPushButton, "moveit2_TPButton")
         self.PMButton = self.findChild(QPushButton, "moveit2_PMButton")
+        self.OMButton = self.findChild(QPushButton, "moveit2_OMButton")
         
         self.TPButton.setEnabled(False)
         self.PMButton.setEnabled(False)
+        self.OMButton.setEnabled(False)
 
         # OutputText:
         self.PkgText = self.findChild(QLabel, "moveit2_Pkg")
@@ -100,6 +105,7 @@ class MoveIt2Window(QWidget):
         self.BackButton.clicked.connect(self.BACK)
         self.TPButton.clicked.connect(self.LaunchTP)
         self.PMButton.clicked.connect(self.LaunchPM)
+        self.OMButton.clicked.connect(self.LaunchOM)
         # Signal:
         self.LOG_SIGNAL.connect(self.AppendLOG)
 
@@ -139,6 +145,7 @@ class MoveIt2Window(QWidget):
 
             self.TPButton.setEnabled(True)
             self.PMButton.setEnabled(True)
+            self.OMButton.setEnabled(True)
 
         else:
             self.LOG_SIGNAL.emit("ERROR launching Gz+Mv!2 Environment (TIMEOUT). Please close this window and try again.")
@@ -158,6 +165,14 @@ class MoveIt2Window(QWidget):
         self.EXECUTOR.remove_node(self.CAMnode)
 
         self.HMI.HMIWindow.addWidget(PMWindow(self.HMI, self))
+
+    def LaunchOM(self):
+        
+        self.hide()
+
+        self.EXECUTOR.remove_node(self.CAMnode)
+
+        self.HMI.HMIWindow.addWidget(OMWindow(self.HMI, self))
 
     # ========================================= # 
 
