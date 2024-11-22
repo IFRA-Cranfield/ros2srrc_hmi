@@ -38,7 +38,7 @@ sys.dont_write_bytecode = True
 from PyQt5 import QtCore, QtGui, QtWidgets, uic
 from PyQt5.QtWidgets import *
 # Extra:
-import sys
+import sys, os
 import datetime, time
 import rclpy
 import threading
@@ -64,7 +64,8 @@ class OMWindow(QWidget):
         super(OMWindow, self).__init__()
 
         # Load the .ui file:
-        uic.loadUi("../ui/objectmgmt.ui", self)
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        uic.loadUi(PATH + "/ui/objectmgmt.ui", self)
 
         # ===== VARIABLES ===== #
         self.HMI = HMIWindow

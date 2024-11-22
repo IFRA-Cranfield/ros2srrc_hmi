@@ -38,6 +38,8 @@ sys.dont_write_bytecode = True
 from PyQt5 import QtCore, QtGui, QtWidgets, uic
 from PyQt5.QtWidgets import *
 
+import os
+
 # Functions:
 from functions.configcheck import CHECKPrograms
 
@@ -54,7 +56,8 @@ class PMMain_Window(QWidget):
         super(PMMain_Window, self).__init__()
 
         # Load the .ui file:
-        uic.loadUi("../ui/pm_main.ui", self)
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        uic.loadUi(PATH + "/ui/pm_main.ui", self)
 
         # ===== VARIABLES ===== #
         self.PM = PMWindow

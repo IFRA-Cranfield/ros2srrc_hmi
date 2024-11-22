@@ -38,7 +38,7 @@ sys.dont_write_bytecode = True
 from PyQt5 import QtCore, QtGui, QtWidgets, uic
 from PyQt5.QtWidgets import *
 # Extra:
-import sys
+import sys,os
 
 # EEForm:
 from functions.getEE import LoadEEForm
@@ -56,7 +56,8 @@ class TPMain_Window(QWidget):
         super(TPMain_Window, self).__init__()
 
         # Load the .ui file:
-        uic.loadUi("../ui/tp_main.ui", self)
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        uic.loadUi(PATH + "/ui/tp_main.ui", self)
 
         # ===== VARIABLES ===== #
         self.TP = TPWindow
@@ -137,7 +138,8 @@ class RobMove_Window(QWidget):
         super(RobMove_Window, self).__init__()
 
         # Load the .ui file:
-        uic.loadUi("../ui/tp_robmove.ui", self)
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        uic.loadUi(PATH + "/ui/tp_robmove.ui", self)
 
         # ===== VARIABLES ===== #
         self.TP = TPWindow
@@ -286,7 +288,8 @@ class MoveJ_Window(QWidget):
         super(MoveJ_Window, self).__init__()
 
         # Load the .ui file:
-        uic.loadUi("../ui/tp_movej.ui", self)
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        uic.loadUi(PATH + "/ui/tp_movej.ui", self)
 
         # ===== VARIABLES ===== #
         self.TP = TPWindow
@@ -422,7 +425,8 @@ class MoveR_Window(QWidget):
         super(MoveR_Window, self).__init__()
 
         # Load the .ui file:
-        uic.loadUi("../ui/tp_mover.ui", self)
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        uic.loadUi(PATH + "/ui/tp_mover.ui", self)
 
         # ===== VARIABLES ===== #
         self.TP = TPWindow
@@ -516,7 +520,8 @@ class MoveL_Window(QWidget):
         super(MoveL_Window, self).__init__()
 
         # Load the .ui file:
-        uic.loadUi("../ui/tp_movel.ui", self)
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        uic.loadUi(PATH + "/ui/tp_movel.ui", self)
 
         # ===== VARIABLES ===== #
         self.TP = TPWindow
@@ -621,7 +626,8 @@ class MoveROT_Window(QWidget):
         super(MoveROT_Window, self).__init__()
 
         # Load the .ui file:
-        uic.loadUi("../ui/tp_moverot.ui", self)
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        uic.loadUi(PATH + "/ui/tp_moverot.ui", self)
 
         # ===== VARIABLES ===== #
         self.TP = TPWindow
@@ -726,7 +732,8 @@ class MoveRP_Window(QWidget):
         super(MoveRP_Window, self).__init__()
 
         # Load the .ui file:
-        uic.loadUi("../ui/tp_moverp.ui", self)
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        uic.loadUi(PATH + "/ui/tp_moverp.ui", self)
 
         # ===== VARIABLES ===== #
         self.TP = TPWindow
@@ -853,7 +860,8 @@ class MoveG_Window(QWidget):
         super(MoveG_Window, self).__init__()
 
         # Load the .ui file:
-        uic.loadUi("../ui/tp_moveg.ui", self)
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        uic.loadUi(PATH + "/ui/tp_moveg.ui", self)
 
         # ===== VARIABLES ===== #
         self.TP = TPWindow
@@ -930,7 +938,8 @@ class PG_Window(QWidget):
         super(PG_Window, self).__init__()
 
         # Load the .ui file:
-        uic.loadUi("../ui/tp_pg.ui", self)
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        uic.loadUi(PATH + "/ui/tp_pg.ui", self)
 
         # ===== VARIABLES ===== #
         self.TP = TPWindow
@@ -1024,7 +1033,8 @@ class VG_Window(QWidget):
         super(VG_Window, self).__init__()
 
         # Load the .ui file:
-        uic.loadUi("../ui/tp_vg.ui", self)
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        uic.loadUi(PATH + "/ui/tp_vg.ui", self)
 
         # ===== VARIABLES ===== #
         self.TP = TPWindow
@@ -1102,85 +1112,8 @@ class VGR_Window(QWidget):
         super(VGR_Window, self).__init__()
 
         # Load the .ui file:
-        uic.loadUi("../ui/tp_vgr.ui", self)
-
-        # ===== VARIABLES ===== #
-        self.TP = TPWindow
-        self.TPMain = TPMainWindow
-
-        self.TP.RST(self)
-
-        # ===== WIDGETS ===== #
-        # Button:
-        self.BackButton = self.findChild(QPushButton, "tp_vgr_BackButton")
-        self.ActivateButton = self.findChild(QPushButton, "tp_vgr_ACTIVATE")
-        self.DeactivateButton = self.findChild(QPushButton, "tp_vgr_DEACTIVATE")
-
-        # INITIALISE:
-        self.RESET()
-
-        # ===== FUNCTIONS ===== #
-        # Click Button:
-        self.BackButton.clicked.connect(self.BACK)
-        self.ActivateButton.clicked.connect(self.Execute_VGActivate)
-        self.DeactivateButton.clicked.connect(self.Execute_VGDeactivate)
-
-        # ===== PyQt WINDOW ===== #
-        self.show()  
-
-    def Execute_VGActivate(self):
-
-        # INIT:
-        self.TP.AppendLOG("Executing VG(ABB)-Activate...")
-        self.ActivateButton.setEnabled(False)
-        self.DeactivateButton.setEnabled(False)
-
-        # EXECUTE:
-        self.TP.TPClient.VGR_ABB_EXECUTE("ACTIVATE")
-
-    def Execute_VGDeactivate(self):
-
-        # INIT:
-        self.TP.AppendLOG("Executing VG(ABB)-Deactivate...")
-        self.ActivateButton.setEnabled(False)
-        self.DeactivateButton.setEnabled(False)
-
-        # EXECUTE:
-        self.TP.TPClient.VGR_ABB_EXECUTE("DEACTIVATE")
-
-    def RESET(self):
-        self.ActivateButton.setEnabled(True)
-        self.DeactivateButton.setEnabled(True)
-
-    # ========================================= # 
-
-    def BACK(self):
-        self.close()
-
-    # Execute if EDIT WINDOW is CLOSED:
-    def closeEvent(self, *args, **kwargs):
-
-        self.TP.TPServer.CANCELtp()
-
-        self.TP.TPWindow.removeWidget(self)
-        self.TPMain.show()
-
-        self.TP.AppendLOG("VG(ABB) window closed.")
-
-# ===================================================================================================== #
-# ===================================================================================================== #
-
-# VG WINDOW:
-
-class VGR_Window(QWidget):
-
-    def __init__(self, TPWindow, TPMainWindow):
-
-        # Initialise:
-        super(VGR_Window, self).__init__()
-
-        # Load the .ui file:
-        uic.loadUi("../ui/tp_vgr.ui", self)
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        uic.loadUi(PATH + "/ui/tp_vgr.ui", self)
 
         # ===== VARIABLES ===== #
         self.TP = TPWindow
@@ -1258,7 +1191,8 @@ class Schunk_Window(QWidget):
         super(Schunk_Window, self).__init__()
 
         # Load the .ui file:
-        uic.loadUi("../ui/tp_schunk.ui", self)
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        uic.loadUi(PATH + "/ui/tp_schunk.ui", self)
 
         # ===== VARIABLES ===== #
         self.TP = TPWindow
@@ -1336,7 +1270,8 @@ class Zimmer_Window(QWidget):
         super(Zimmer_Window, self).__init__()
 
         # Load the .ui file:
-        uic.loadUi("../ui/tp_zimmer.ui", self)
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        uic.loadUi(PATH + "/ui/tp_zimmer.ui", self)
 
         # ===== VARIABLES ===== #
         self.TP = TPWindow
@@ -1414,7 +1349,8 @@ class Robotiq_Window(QWidget):
         super(Robotiq_Window, self).__init__()
 
         # Load the .ui file:
-        uic.loadUi("../ui/tp_robotiq.ui", self)
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        uic.loadUi(PATH + "/ui/tp_robotiq.ui", self)
 
         # ===== VARIABLES ===== #
         self.TP = TPWindow

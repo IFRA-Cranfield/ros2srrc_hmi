@@ -38,7 +38,7 @@ sys.dont_write_bytecode = True
 from PyQt5 import QtCore, QtGui, QtWidgets, uic
 from PyQt5.QtWidgets import *
 # Extra:
-import sys
+import sys, os
 import datetime, time
 import rclpy
 import threading
@@ -67,7 +67,8 @@ class TPWindow(QWidget):
         super(TPWindow, self).__init__()
 
         # Load the .ui file:
-        uic.loadUi("../ui/teachpendant.ui", self)
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        uic.loadUi(PATH + "/ui/teachpendant.ui", self)
 
         # ===== VARIABLES ===== #
         self.HMI = HMIWindow
