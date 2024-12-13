@@ -81,7 +81,10 @@ class TPWindow(QWidget):
         self.ROB = self.MV.ROB
         self.EE = self.MV.EE
 
-        self.ObjectList = self.MV.ObjectList
+        if self.WDW == "MoveIt!2":
+            self.ObjectList = self.MV.ObjectList
+        else:
+            self.ObjectList = []
 
         self.EXECUTOR = self.MV.EXECUTOR
 
