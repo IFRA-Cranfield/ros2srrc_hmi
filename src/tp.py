@@ -38,7 +38,7 @@ sys.dont_write_bytecode = True
 from PyQt5 import QtCore, QtGui, QtWidgets, uic
 from PyQt5.QtWidgets import *
 # Extra:
-import sys,os
+import sys,os,time
 
 # EEForm:
 from functions.getEE import LoadEEForm
@@ -246,6 +246,8 @@ class RobMove_Window(QWidget):
             self.RESET()
 
     def RESET(self):
+        
+        time.sleep(0.5)
 
         self.x.setText(self.TP.EEP_x.text())
         self.y.setText(self.TP.EEP_y.text())
@@ -384,6 +386,8 @@ class MoveJ_Window(QWidget):
             self.RESET()
 
     def RESET(self):
+        
+        time.sleep(0.5)
 
         self.J1.setText(self.TP.JS_J1.text())
         self.J2.setText(self.TP.JS_J2.text())
