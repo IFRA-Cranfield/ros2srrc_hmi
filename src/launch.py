@@ -121,7 +121,7 @@ class LaunchWindow(QWidget):
 
     def FN_Reset(self, LOG=True):
 
-        self.pkgINPUT.setText("ros2srrc_irb120")
+        self.pkgINPUT.setText("")
         self.configFORM.clear()
         self.envFORM.clear()
 

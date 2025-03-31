@@ -75,6 +75,8 @@ class OMWindow(QWidget):
 
         self.ObjectList = self.MV.ObjectList
 
+        self.defaultPKG = MoveIt2Window.PACKAGE
+
         self.PACKAGE = None
         self.OBJECT = None
 
@@ -155,7 +157,7 @@ class OMWindow(QWidget):
         self.DeleteButton.setEnabled(True)
 
         # 2. INPUTS:
-        self.PkgText.setText("ros2srrc_irb120_gazebo")
+        self.PkgText.setText(self.defaultPKG + "_gazebo")
         self.x.clear()
         self.y.clear()
         self.z.clear()

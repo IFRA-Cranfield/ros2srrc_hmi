@@ -63,6 +63,8 @@ class PMMain_Window(QWidget):
         self.PM = PMWindow
         self.PM.RST(self)
 
+        self.defaultPKG = PMWindow.PACKAGE
+
         self.PACKAGE = None
         self.PROGRAM = None
 
@@ -93,7 +95,11 @@ class PMMain_Window(QWidget):
 
     def RESET(self, LOG=False):
 
-        self.PKG.setText("ros2srrc_execution")
+        if "ros2srrc" in self.defaultPKG:
+            self.PKG.setText("ros2srrc_execution")
+        else: 
+            self.PKG.setText(self.defaultPKG + "_execution")    
+        
         self.ProgramForm.clear()
 
         self.SelectButton.setEnabled(True)
