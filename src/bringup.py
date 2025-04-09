@@ -50,7 +50,7 @@ from programmanager import PMWindow
 # FUNCTIONS:
 from functions.envlaunch import LAUNCH_BringupABB, LAUNCH_BringupUR
 from functions.envlaunch import CLOSE_Bringup
-from functions.hmiCAM import BrCAM
+from functions.hmiCAM import ImgSUB
 
 # =============================================================================== #
 # CLASS -> BringupWindow(QWidget):
@@ -115,7 +115,7 @@ class BringupWindow(QWidget):
         # THREAD for CAMERA:
         # ROS 2 Executor:
         self.EXECUTOR = rclpy.executors.MultiThreadedExecutor()
-        self.CAMnode = BrCAM(self.CAMWindow)
+        self.CAMnode = ImgSUB(self.CAMWindow, self.CAMWindow.width(), self.CAMWindow.height(), env="bringup", robot=self.ROB)
         self.EXECUTOR.add_node(self.CAMnode)
         # Python Thread:
         T2 = threading.Thread(target=self.EXECUTOR.spin, daemon=True)
@@ -155,7 +155,7 @@ class BringupWindow(QWidget):
 
         self.EXECUTOR.remove_node(self.CAMnode)
 
-        self.HMI.HMIWindow.addWidget(TPWindow(self.HMI, self, "Bringup"))
+        self.HMI.HMIWindow.addWidget(TPWindow(self.HMI, self, "bringup"))
 
     def LaunchPM(self):
         
@@ -163,7 +163,7 @@ class BringupWindow(QWidget):
 
         self.EXECUTOR.remove_node(self.CAMnode)
 
-        self.HMI.HMIWindow.addWidget(PMWindow(self.HMI, self))
+        self.HMI.HMIWindow.addWidget(PMWindow(self.HMI, self, "bringup"))
 
     # ========================================= # 
 

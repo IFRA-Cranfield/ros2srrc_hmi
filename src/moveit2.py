@@ -164,7 +164,7 @@ class MoveIt2Window(QWidget):
 
         self.EXECUTOR.remove_node(self.CAMnode)
 
-        self.HMI.HMIWindow.addWidget(PMWindow(self.HMI, self))
+        self.HMI.HMIWindow.addWidget(PMWindow(self.HMI, self, "MoveIt!2"))
 
     def LaunchOM(self):
         

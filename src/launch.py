@@ -205,7 +205,7 @@ class LaunchWindow(QWidget):
             self.LAUNCH()
         
         else:
-            self.ENV = "Bringup"
+            self.ENV = "bringup"
             
             self.RobotIP.setText("0.0.0.0")
             self.BringupWidget.show()

@@ -139,7 +139,7 @@ class TPWindow(QWidget):
         self.EXECUTOR.add_node(self.RSnode)
 
         # CAMERA NODE:
-        self.CAMnode = ImgSUB(self.CAMWindow, self.CAMWindow.width(), self.CAMWindow.height())
+        self.CAMnode = ImgSUB(self.CAMWindow, self.CAMWindow.width(), self.CAMWindow.height(), env=self.WDW, robot=self.MV.ROB)
         self.EXECUTOR.add_node(self.CAMnode)
 
         # TPServer + TPClient:

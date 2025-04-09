@@ -61,7 +61,7 @@ class PMWindow(QWidget):
     LOG_SIGNAL = QtCore.pyqtSignal(str)
     RS_SIGNAL = QtCore.pyqtSignal(dict)
 
-    def __init__(self, HMIWindow, MoveIt2Window):
+    def __init__(self, HMIWindow, MoveIt2Window, WDW):
 
         # Initialise:
         super(PMWindow, self).__init__()
@@ -75,6 +75,7 @@ class PMWindow(QWidget):
         self.MV = MoveIt2Window
         self.PACKAGE = self.MV.PACKAGE
         self.CONFIG = self.MV.CONFIG
+        self.WDW = WDW
 
         self.EXECUTOR = self.MV.EXECUTOR
 
@@ -129,7 +130,7 @@ class PMWindow(QWidget):
         self.EXECUTOR.add_node(self.RSnode)
 
         # CAMERA NODE:
-        self.CAMnode = ImgSUB(self.CAMWindow, self.CAMWindow.width(), self.CAMWindow.height())
+        self.CAMnode = ImgSUB(self.CAMWindow, self.CAMWindow.width(), self.CAMWindow.height(), env=self.WDW, robot=self.MV.ROB)
         self.EXECUTOR.add_node(self.CAMnode)
 
         # PMServer + PMClient:

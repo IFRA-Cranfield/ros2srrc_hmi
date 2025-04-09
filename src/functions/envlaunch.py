@@ -42,6 +42,16 @@ GzLAUNCH_COMPLETE = False
 MvLAUNCH_COMPLETE = False
 
 # ================================================================ #
+# Function that minimises a window with a given keyword:
+def minimiseWDW(keyword):
+    try:
+        win_ids = subprocess.check_output(['xdotool', 'search', '--name', keyword]).decode().split()
+        for win_id in win_ids:
+            subprocess.call(['xdotool', 'windowminimize', win_id])
+    except subprocess.CalledProcessError:
+        print(f"No window found with keyword: {keyword}")
+
+# ================================================================ #
 # CLASS -> LaunchSUB:
 
 class LaunchSUB(Node):
@@ -68,9 +78,15 @@ class LaunchSUB(Node):
         
         if "Loaded gazebo_ros2_control" in ROSout_msg:
             GzLAUNCH_COMPLETE = True
+            
+            time.sleep(1.0)
+            minimiseWDW("Gazebo")
 
         if "Service response received for initialization" in ROSout_msg:
             MvLAUNCH_COMPLETE = True
+            
+            time.sleep(1.0)
+            minimiseWDW("moveit2.rviz")
 
 # ================================================================ #
 # FUNCTIONS -> LAUNCH ENVIRONMENTS:
@@ -84,6 +100,10 @@ def LAUNCH_Gazebo(PACKAGE,CONFIG):
     
     PROCESS = subprocess.Popen(CMD, shell=True)
     GzLAUNCH_COMPLETE = False
+    
+    # Wait for 1 second to allow the terminal to open, and minimize it:
+    time.sleep(1.0)
+    minimiseWDW("Terminal")
 
     T = time.time()
 
@@ -120,6 +140,10 @@ def LAUNCH_MoveIt2(PACKAGE,CONFIG):
     
     PROCESS = subprocess.Popen(CMD, shell=True)
     MvLAUNCH_COMPLETE = False
+    
+    # Wait for 1 second to allow the terminal to open, and minimize it:
+    time.sleep(1.0)
+    minimiseWDW("Terminal")
 
     T = time.time()
 
@@ -161,6 +185,10 @@ def LAUNCH_BringupABB(PACKAGE,CONFIG,IP):
     
     PROCESS = subprocess.Popen(CMD, shell=True)
     MvLAUNCH_COMPLETE = False
+    
+    # Wait for 1 second to allow the terminal to open, and minimize it:
+    time.sleep(1.0)
+    minimiseWDW("Terminal")
 
     T = time.time()
 
@@ -189,6 +217,10 @@ def LAUNCH_BringupUR(PACKAGE,CONFIG,IP):
     
     PROCESS = subprocess.Popen(CMD, shell=True)
     MvLAUNCH_COMPLETE = False
+    
+    # Wait for 1 second to allow the terminal to open, and minimize it:
+    time.sleep(1.0)
+    minimiseWDW("Terminal")
 
     T = time.time()
 
