@@ -37,11 +37,16 @@ sys.dont_write_bytecode = True
 # PyQt5:
 from PyQt5 import QtCore, QtGui, QtWidgets, uic
 from PyQt5.QtWidgets import *
+from PyQt5.QtGui import QWindow
+
+
 # Extra:
 import sys
 import datetime
 import rclpy
 import threading
+import subprocess
+import time
 
 # FUNCTIONS:
 from functions.envlaunch import LAUNCH_Gazebo
@@ -78,8 +83,8 @@ class GazeboWindow(QWidget):
         self.CnfText = self.findChild(QLabel, "gazebo_Config")
         self.CnfText.setText(self.CONFIG)
 
-        # CAMERA WINDOW:
-        self.CAMWindow = self.findChild(QLabel, "gazebo_CAM")
+        # GZ WINDOW:
+        self.GzWindow = self.findChild(QLabel, "gazebo_EMBED")
 
         # ===== FUNCTIONS ===== #
         # Click Button:
@@ -95,15 +100,6 @@ class GazeboWindow(QWidget):
         T1 = threading.Thread(target=self.LaunchGazebo, daemon=True)
         T1.start()
 
-        # THREAD for CAMERA:
-        # ROS 2 Executor:
-        self.EXECUTOR = rclpy.executors.MultiThreadedExecutor()
-        CAMnode = ImgSUB(self.CAMWindow, self.CAMWindow.width(), self.CAMWindow.height())
-        self.EXECUTOR.add_node(CAMnode)
-        # Python Thread:
-        T2 = threading.Thread(target=self.EXECUTOR.spin, daemon=True)
-        T2.start()
-
         # ===== PyQt WINDOW ===== #
         self.show()  
 
@@ -115,13 +111,98 @@ class GazeboWindow(QWidget):
         self.HMI.LOG.append("")
 
     def LaunchGazebo(self):
-
-        RES = LAUNCH_Gazebo(self.PACKAGE,self.CONFIG)
+        RES = LAUNCH_Gazebo(self.PACKAGE, self.CONFIG)
 
         if RES:
             self.LOG_SIGNAL.emit("Gazebo Simulation Environment successfully launched.")
+            
+            time.sleep(1)
+
+            try:
+               
+                win_ids = subprocess.check_output(['xdotool', 'search', '--name', "Gazebo"]).decode().split()
+                valid_win_id = None  
+
+                for win_id in win_ids:
+                    win_id = int(win_id)
+                    wm_class = subprocess.check_output(['xprop', '-id', str(win_id), 'WM_CLASS']).decode()
+                    self.LOG_SIGNAL.emit(f"Window ID: {win_id}, WM_CLASS: {wm_class.strip()}")
+
+                    if "gazebo" in wm_class.lower():
+                        valid_win_id = win_id
+                        self.LOG_SIGNAL.emit(f"Gazebo window ID: {valid_win_id}")
+                        break
+
+                if valid_win_id is None:
+                    raise ValueError("No valid Gazebo window found.")
+
+                self.valid_win_id = valid_win_id
+                QtCore.QMetaObject.invokeMethod(self, "embed_gazebo_window", QtCore.Qt.QueuedConnection)
+
+            except subprocess.CalledProcessError:
+                self.LOG_SIGNAL.emit("ERROR: Failed to find Gazebo window using xdotool.")
+            except ValueError as e:
+                self.LOG_SIGNAL.emit(f"ERROR: {str(e)}")
+            except Exception as e:
+                self.LOG_SIGNAL.emit(f"ERROR: Unexpected error occurred: {str(e)}")
+
         else:
             self.LOG_SIGNAL.emit("ERROR launching Simulation Environment. Please close this window and try again.")
+
+    @QtCore.pyqtSlot()
+    def embed_gazebo_window(self):
+
+        self.LOG_SIGNAL.emit("Embedding Gz Simulator window to our HMI...")
+
+        # Detach the Gazebo window from any existing parent
+        subprocess.run(['xdotool', 'windowunmap', str(self.valid_win_id)], check=True)
+        self.LOG_SIGNAL.emit(f"Unmapped Gazebo window {self.valid_win_id} from its current parent.")
+
+        # Reparent the Gazebo window to the PyQt5 application
+        subprocess.run(['xdotool', 'windowreparent', str(self.valid_win_id), str(int(self.winId()))], check=True)
+        self.LOG_SIGNAL.emit(f"Reparented Gazebo window {self.valid_win_id} to the application.")
+
+        # Map the Gazebo window to make it visible
+        subprocess.run(['xdotool', 'windowmap', str(self.valid_win_id)], check=True)
+        self.LOG_SIGNAL.emit(f"Mapped Gazebo window {self.valid_win_id} to make it visible.")
+
+
+        try:
+            win = QWindow.fromWinId(self.valid_win_id)
+
+            if not win:
+                self.LOG_SIGNAL.emit("ERROR: Failed to create QWindow from valid_win_id.")
+                return
+            
+            container = QWidget.createWindowContainer(win, self.GzWindow)
+            if not container:
+                self.LOG_SIGNAL.emit("ERROR: Failed to create container for Gazebo window.")
+                return
+            
+            # Set the container to match the size of GzWindow:
+            container.setParent(self.GzWindow)
+            container.setGeometry(self.GzWindow.geometry())
+            container.setMinimumSize(self.GzWindow.size())
+            container.setMaximumSize(self.GzWindow.size())
+            container.setFocusPolicy(QtCore.Qt.StrongFocus)
+
+            # Debugging: Log geometry information
+            self.LOG_SIGNAL.emit(f"GzWindow geometry: {self.GzWindow.geometry()}")
+            self.LOG_SIGNAL.emit(f"Container geometry before show: {container.geometry()}")
+
+            # Ensure the container is properly displayed
+            container.show()
+
+            # Debugging: Log final geometry
+            self.LOG_SIGNAL.emit(f"Container geometry after show: {container.geometry()}")
+            self.LOG_SIGNAL.emit("Gazebo window successfully embedded.")
+
+            self.LOG_SIGNAL.emit("Gazebo window successfully embedded.")
+
+        except subprocess.CalledProcessError as e:
+            self.LOG_SIGNAL.emit(f"ERROR: Failed to reparent Gazebo window: {str(e)}")
+        except Exception as e:
+            self.LOG_SIGNAL.emit(f"ERROR: Failed to embed Gazebo window: {str(e)}")
 
     # ========================================= # 
 

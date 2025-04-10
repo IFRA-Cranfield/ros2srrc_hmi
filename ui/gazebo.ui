@@ -188,20 +188,17 @@
    <property name="midLineWidth">
     <number>5</number>
    </property>
-   <widget class="QLabel" name="gazebo_CAM">
+   <widget class="QLabel" name="gazebo_EMBED">
     <property name="geometry">
      <rect>
       <x>10</x>
       <y>10</y>
-      <width>951</width>
-      <height>571</height>
+      <width>941</width>
+      <height>561</height>
      </rect>
     </property>
     <property name="text">
-     <string>Loading camera feed...</string>
-    </property>
-    <property name="alignment">
-     <set>Qt::AlignCenter</set>
+     <string/>
     </property>
    </widget>
   </widget>

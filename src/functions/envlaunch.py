@@ -80,13 +80,13 @@ class LaunchSUB(Node):
             GzLAUNCH_COMPLETE = True
             
             time.sleep(1.0)
-            minimiseWDW("Gazebo")
+            #minimiseWDW("Gazebo")
 
         if "Service response received for initialization" in ROSout_msg:
             MvLAUNCH_COMPLETE = True
             
             time.sleep(1.0)
-            minimiseWDW("moveit2.rviz")
+            #minimiseWDW("moveit2.rviz")
 
 # ================================================================ #
 # FUNCTIONS -> LAUNCH ENVIRONMENTS:
