@@ -39,7 +39,6 @@ from PyQt5 import QtCore, QtGui, QtWidgets, uic
 from PyQt5.QtWidgets import *
 from PyQt5.QtGui import QWindow
 
-
 # Extra:
 import sys
 import datetime
@@ -48,10 +47,12 @@ import threading
 import subprocess
 import time
 
+import weakref
+
 # FUNCTIONS:
 from functions.envlaunch import LAUNCH_Gazebo
 from functions.envlaunch import CLOSE_Gazebo
-from functions.hmiCAM import ImgSUB
+from functions.hmiCAM import EmbedWDW
 
 # =============================================================================== #
 # CLASS -> GazeboWindow(QWidget):
@@ -84,7 +85,8 @@ class GazeboWindow(QWidget):
         self.CnfText.setText(self.CONFIG)
 
         # GZ WINDOW:
-        self.GzWindow = self.findChild(QLabel, "gazebo_EMBED")
+        self.GzWindow = self.findChild(QWidget, "gazebo_EMBED")
+        self.GzLayout = QVBoxLayout(self.GzWindow)
 
         # ===== FUNCTIONS ===== #
         # Click Button:
@@ -99,9 +101,34 @@ class GazeboWindow(QWidget):
         # LAUNCH:
         T1 = threading.Thread(target=self.LaunchGazebo, daemon=True)
         T1.start()
+        
+        # EMBED WINDOW:
+        self.EMBED = None
 
         # ===== PyQt WINDOW ===== #
         self.show()  
+        
+    def relaunch(self):
+    
+        self.PACKAGE = self.LAUNCH.PACKAGE
+        self.CONFIG = self.LAUNCH.CONFIG
+        
+        self.PkgText.setText(self.PACKAGE)
+        self.CnfText.setText(self.CONFIG)
+        
+        self.GzWindow = self.findChild(QWidget, "gazebo_EMBED")
+        self.EMBED = EmbedWDW("Gazebo", self)
+        
+        # LOG -> Window opened:
+        self.AppendLOG("Gazebo window for -> " + self.PACKAGE + "/" + self.CONFIG + ".")
+        self.AppendLOG("Launching simulation environment...")
+
+        # LAUNCH:
+        T1 = threading.Thread(target=self.LaunchGazebo, daemon=True)
+        T1.start()
+
+        # ===== PyQt WINDOW ===== #
+        self.show() 
 
     def AppendLOG(self, MSG):
     
@@ -111,113 +138,58 @@ class GazeboWindow(QWidget):
         self.HMI.LOG.append("")
 
     def LaunchGazebo(self):
+        
         RES = LAUNCH_Gazebo(self.PACKAGE, self.CONFIG)
 
         if RES:
+            
             self.LOG_SIGNAL.emit("Gazebo Simulation Environment successfully launched.")
             
-            time.sleep(1)
-
-            try:
-               
-                win_ids = subprocess.check_output(['xdotool', 'search', '--name', "Gazebo"]).decode().split()
-                valid_win_id = None  
-
-                for win_id in win_ids:
-                    win_id = int(win_id)
-                    wm_class = subprocess.check_output(['xprop', '-id', str(win_id), 'WM_CLASS']).decode()
-                    self.LOG_SIGNAL.emit(f"Window ID: {win_id}, WM_CLASS: {wm_class.strip()}")
-
-                    if "gazebo" in wm_class.lower():
-                        valid_win_id = win_id
-                        self.LOG_SIGNAL.emit(f"Gazebo window ID: {valid_win_id}")
-                        break
-
-                if valid_win_id is None:
-                    raise ValueError("No valid Gazebo window found.")
-
-                self.valid_win_id = valid_win_id
-                QtCore.QMetaObject.invokeMethod(self, "embed_gazebo_window", QtCore.Qt.QueuedConnection)
-
-            except subprocess.CalledProcessError:
-                self.LOG_SIGNAL.emit("ERROR: Failed to find Gazebo window using xdotool.")
-            except ValueError as e:
-                self.LOG_SIGNAL.emit(f"ERROR: {str(e)}")
-            except Exception as e:
-                self.LOG_SIGNAL.emit(f"ERROR: Unexpected error occurred: {str(e)}")
+            self.EMBED = EmbedWDW("Gazebo", self)
+            
+            QtCore.QMetaObject.invokeMethod(self, "EMBED_GzWindow", QtCore.Qt.QueuedConnection)
 
         else:
             self.LOG_SIGNAL.emit("ERROR launching Simulation Environment. Please close this window and try again.")
-
-    @QtCore.pyqtSlot()
-    def embed_gazebo_window(self):
-
-        self.LOG_SIGNAL.emit("Embedding Gz Simulator window to our HMI...")
-
-        # Detach the Gazebo window from any existing parent
-        subprocess.run(['xdotool', 'windowunmap', str(self.valid_win_id)], check=True)
-        self.LOG_SIGNAL.emit(f"Unmapped Gazebo window {self.valid_win_id} from its current parent.")
-
-        # Reparent the Gazebo window to the PyQt5 application
-        subprocess.run(['xdotool', 'windowreparent', str(self.valid_win_id), str(int(self.winId()))], check=True)
-        self.LOG_SIGNAL.emit(f"Reparented Gazebo window {self.valid_win_id} to the application.")
-
-        # Map the Gazebo window to make it visible
-        subprocess.run(['xdotool', 'windowmap', str(self.valid_win_id)], check=True)
-        self.LOG_SIGNAL.emit(f"Mapped Gazebo window {self.valid_win_id} to make it visible.")
-
-
-        try:
-            win = QWindow.fromWinId(self.valid_win_id)
-
-            if not win:
-                self.LOG_SIGNAL.emit("ERROR: Failed to create QWindow from valid_win_id.")
-                return
+            CLOSE_Gazebo()
+            self.close()
+          
+    @QtCore.pyqtSlot()   
+    def EMBED_GzWindow(self):
+        
+        ID_ok = self.EMBED.getWindowID()
+        
+        if ID_ok:
             
-            container = QWidget.createWindowContainer(win, self.GzWindow)
-            if not container:
-                self.LOG_SIGNAL.emit("ERROR: Failed to create container for Gazebo window.")
-                return
+            time.sleep(1)
+            self.EMBED.embed()        
             
-            # Set the container to match the size of GzWindow:
-            container.setParent(self.GzWindow)
-            container.setGeometry(self.GzWindow.geometry())
-            container.setMinimumSize(self.GzWindow.size())
-            container.setMaximumSize(self.GzWindow.size())
-            container.setFocusPolicy(QtCore.Qt.StrongFocus)
-
-            # Debugging: Log geometry information
-            self.LOG_SIGNAL.emit(f"GzWindow geometry: {self.GzWindow.geometry()}")
-            self.LOG_SIGNAL.emit(f"Container geometry before show: {container.geometry()}")
-
-            # Ensure the container is properly displayed
-            container.show()
-
-            # Debugging: Log final geometry
-            self.LOG_SIGNAL.emit(f"Container geometry after show: {container.geometry()}")
-            self.LOG_SIGNAL.emit("Gazebo window successfully embedded.")
-
-            self.LOG_SIGNAL.emit("Gazebo window successfully embedded.")
-
-        except subprocess.CalledProcessError as e:
-            self.LOG_SIGNAL.emit(f"ERROR: Failed to reparent Gazebo window: {str(e)}")
-        except Exception as e:
-            self.LOG_SIGNAL.emit(f"ERROR: Failed to embed Gazebo window: {str(e)}")
+        else:
+            self.LOG_SIGNAL.emit("ERROR detecting the Gz Simulator's Window. Please go back and try again.")
+            CLOSE_Gazebo()
+            self.close()
+       
+    @QtCore.pyqtSlot() 
+    def DETACH_GzWindow(self):
+        
+        self.EMBED.detach()
+        CLOSE_Gazebo()
 
     # ========================================= # 
 
     def BACK(self):
+        
+        QtCore.QMetaObject.invokeMethod(self, "DETACH_GzWindow", QtCore.Qt.QueuedConnection)
+        
+        time.sleep(1.0)
         self.close()
 
     # Execute if EDIT WINDOW is CLOSED:
     def closeEvent(self, *args, **kwargs):
         
-        CLOSE_Gazebo()
-        
-        self.EXECUTOR.shutdown()
         rclpy.shutdown()
 
-        self.HMI.HMIWindow.removeWidget(self)
+        self.hide()
         self.LAUNCH.show()
-
+        
         self.AppendLOG("Window closed.")

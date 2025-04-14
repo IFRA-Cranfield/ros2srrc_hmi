@@ -31,17 +31,17 @@ sys.dont_write_bytecode = True
 # IFRA-Cranfield (2023) ROS 2 Sim-to-Real Robot Control. URL: https://github.com/IFRA-Cranfield/ros2_SimRealRobotControl.
 
 # IMPORT:
-import os
-import rclpy
+import os, re
+import subprocess
+import time
 from rclpy.node import Node
 # ROS2 to OpenCV -> cv_bridge:
 from cv_bridge import CvBridge, CvBridgeError
 # CAMERA ROS2msg:
 from sensor_msgs.msg import Image
 # PyQt5:
-from PyQt5 import uic
-from PyQt5.QtWidgets import *
 from PyQt5.QtCore import *
+from PyQt5.QtWidgets import *
 from PyQt5.QtGui import *
 
 # RVIZcapture:
@@ -133,3 +133,162 @@ class BrCAM():
                 ConvertToQtFormat = QImage(IMG.data, IMG.shape[1], IMG.shape[0], QImage.Format_RGB888)
                 Pic = ConvertToQtFormat.scaled(self.WIDTH, self.HEIGHT, Qt.KeepAspectRatio)
                 self.LABEL.setPixmap(QPixmap.fromImage(Pic))
+                
+# =============================================================================== #
+# CLASS -> EmbedWDW:
+
+class EmbedWDW():
+    
+    def __init__(self, NAME, WINDOW):
+
+        self.NAME = NAME
+        self.WINDOW = WINDOW
+        self.LOG = self.WINDOW.LOG_SIGNAL
+           
+        self.WINDOW_ID = None
+        self.CONTAINER = None
+        
+        self.WIDGET = self.WINDOW.GzWindow
+        self.ID = None
+        
+    def getWindowID(self):
+        
+        try:
+            
+            self.LOG.emit(f"Window to embed: {self.NAME}")
+            
+            ID = None
+            
+            T = time.time() + 5.0
+            while (ID is None) and (time.time() < T):
+                
+                try:
+                
+                    win_ids = subprocess.check_output(['xdotool', 'search', '--name', self.NAME]).decode().split()
+                    
+                    for win_id in win_ids:
+                        
+                        win_id = int(win_id)
+                        
+                        if self.NAME == "Gazebo":
+                            wm_ident = subprocess.check_output(['xprop', '-id', str(win_id), 'WM_CLASS']).decode()
+                            IDENT = "gazebo"
+                        else:
+                            wm_ident = subprocess.check_output(['xprop', '-id', str(win_id), 'WM_NAME']).decode()
+                            IDENT = self.NAME
+                        
+                        if IDENT in wm_ident:
+                            
+                            ID = win_id
+                            self.LOG.emit(f"Window to embed detected -> (ID,NAME):({ID},{self.NAME})")
+                            
+                            break
+                        
+                except subprocess.CalledProcessError:
+                    None
+                
+            if ID is None:
+                raise ValueError(f"No valid window found for -> {self.NAME}.")
+            
+            self.WINDOW_ID = ID
+            return(True)
+            
+        except subprocess.CalledProcessError:
+            self.LOG.emit(f"ERROR: Failed to find -> {self.NAME} window using xdotool.")
+            return(False)
+        except ValueError as e:
+            self.LOG.emit(f"ERROR: {str(e)}.")
+            return(False)
+        except Exception as e:
+            self.LOG.emit(f"ERROR: Unexpected error occurred: {str(e)}.")
+            return(False)
+        
+    def get_root_window_id(self):
+        
+        try:
+        
+            output = subprocess.check_output(['xwininfo', '-root'], text=True)
+            match = re.search(r'Window id: (\S+)', output)
+            if match:
+                return match.group(1)
+            return()
+        
+        except subprocess.CalledProcessError:
+            self.LOG.emit(f"ERROR: Failed to get root window's ID.")
+            return()
+        except ValueError as e:
+            self.LOG.emit(f"ERROR: {str(e)}.")
+            return()
+        except Exception as e:
+            self.LOG.emit(f"ERROR: Unexpected error occurred: {str(e)}.")
+            return()
+          
+    def embed(self):
+        
+        try:
+        
+            # 1. LOG:
+            self.LOG.emit(f"Embedding {self.NAME} window to our HMI...")
+            
+            # 2. Detach the window from any existing parent:
+            subprocess.run(['xdotool', 'windowunmap', str(self.WINDOW_ID)], check=True)
+            
+            # 3. Reparent the window to the PyQt5 application:
+            self.ID = self.WIDGET.winId()
+            #self.LOG.emit(f"WIDGET ID: {str(self.ID)}, INT: {str(int(self.ID))}")
+                
+            subprocess.run(['xdotool', 'windowreparent', str(self.WINDOW_ID), str(int(self.ID))], check=True)
+            
+            # 4. Map the window to make it visible:
+            #subprocess.run(['xdotool', 'windowmap', str(self.WINDOW_ID)], check=True)
+            
+            # REPEAT, just in case:
+            subprocess.run(['xdotool', 'windowunmap', str(self.WINDOW_ID)], check=True)
+            subprocess.run(['xdotool', 'windowreparent', str(self.WINDOW_ID), str(int(self.ID))], check=True)
+            subprocess.run(['xdotool', 'windowmap', str(self.WINDOW_ID)], check=True)
+            
+            # 5. Set the window to be embedded in the PyQt5 application:
+            size = self.WIDGET.size()
+            W = size.width()
+            H = size.height()
+            subprocess.run(['xdotool', 'windowsize', str(self.WINDOW_ID), str(W), str(H)], check=True)
+                
+            self.LOG.emit("Gz Simulator's Window successfully embedded.")
+            
+        except subprocess.CalledProcessError:
+            self.LOG.emit(f"ERROR: Failed to embed -> {self.NAME} window using xdotool.")
+            return()
+        except ValueError as e:
+            self.LOG.emit(f"ERROR: {str(e)}.")
+            return()
+        except Exception as e:
+            self.LOG.emit(f"ERROR: Unexpected error occurred: {str(e)}.")
+            return()
+    
+    def detach(self):
+
+        try:
+            
+            # Detach the Gazebo window from the PyQt HMI:
+            self.LOG.emit(f"Detaching {self.NAME} window from HMI...")
+            
+            # Get root window's ID:
+            ROOT_ID = int(self.get_root_window_id(), 16)
+
+            # Reparent the Gazebo window back to the root window (desktop)
+            subprocess.run(['xdotool', 'windowunmap', str(self.WINDOW_ID)], check=True)
+            subprocess.run(['xdotool', 'windowreparent', str(self.WINDOW_ID), str(ROOT_ID)], check=True)
+            time.sleep(0.1)
+            
+            self.WINDOW_ID = None
+            self.LOG.emit(f"Successfully detached the {self.NAME} window.")
+
+        except subprocess.CalledProcessError as e:
+            self.LOG.emit(f"ERROR: Failed to detach window (ID: {self.WINDOW_ID}). {str(e)}")
+            return()
+        except ValueError as e:
+            self.LOG.emit(f"ERROR: {str(e)}.")
+            return()
+        except Exception as e:
+            self.LOG.emit(f"ERROR: Unexpected error occurred: {str(e)}.")
+            return()

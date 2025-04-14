@@ -188,17 +188,14 @@
    <property name="midLineWidth">
     <number>5</number>
    </property>
-   <widget class="QLabel" name="gazebo_EMBED">
+   <widget class="QWidget" name="gazebo_EMBED" native="true">
     <property name="geometry">
      <rect>
       <x>10</x>
       <y>10</y>
-      <width>941</width>
-      <height>561</height>
+      <width>951</width>
+      <height>571</height>
      </rect>
-    </property>
-    <property name="text">
-     <string/>
     </property>
    </widget>
   </widget>

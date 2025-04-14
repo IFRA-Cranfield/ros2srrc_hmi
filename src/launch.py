@@ -74,6 +74,10 @@ class LaunchWindow(QWidget):
 
         self.ENV = None
         self.IP = None
+        
+        self.GzWindow = None
+        self.MvWindow = None
+        self.BrWindow = None
 
         # ===== WIDGETS ===== #
         # Input:
@@ -222,10 +226,26 @@ class LaunchWindow(QWidget):
         self.hide()
         
         if self.ENV == "Gazebo":
-            self.HMI.HMIWindow.addWidget(GazeboWindow(self.HMI, self))
+            
+            if self.GzWindow is None:
+                self.GzWindow = GazeboWindow(self.HMI, self)
+                self.HMI.HMIWindow.addWidget(self.GzWindow)
+            else:
+                self.GzWindow.relaunch()
+                
         elif self.ENV == "MoveIt!2":
-            self.HMI.HMIWindow.addWidget(MoveIt2Window(self.HMI, self))
+            
+            if self.ENV == "MoveIt!2":
+                self.MvWindow = MoveIt2Window(self.HMI, self)
+                self.HMI.HMIWindow.addWidget(self.MvWindow)
+            else:
+                self.MvWindow.relaunch()
+        
         else:
-            self.HMI.HMIWindow.addWidget(BringupWindow(self.HMI, self)) 
+            if self.BrWindow is None:
+                self.BrWindow = BringupWindow(self.HMI, self)
+                self.HMI.HMIWindow.addWidget(self.BrWindow)
+            else:
+                self.BrWindow.relaunch()
 
         self.FN_Reset(LOG=False)
