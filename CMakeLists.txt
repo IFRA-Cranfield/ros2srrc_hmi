@@ -34,7 +34,6 @@ endif()
 
 install(
   DIRECTORY 
-    urdf 
     srv
   DESTINATION 
     share/${PROJECT_NAME}

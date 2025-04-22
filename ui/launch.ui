@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>991</width>
-    <height>711</height>
+    <width>1389</width>
+    <height>869</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -16,8 +16,8 @@
   <widget class="QLabel" name="launch_Title3">
    <property name="geometry">
     <rect>
-     <x>230</x>
-     <y>190</y>
+     <x>410</x>
+     <y>260</y>
      <width>551</width>
      <height>81</height>
     </rect>
@@ -39,8 +39,8 @@
   <widget class="QLabel" name="launch_Title1">
    <property name="geometry">
     <rect>
-     <x>280</x>
-     <y>90</y>
+     <x>460</x>
+     <y>160</y>
      <width>451</width>
      <height>81</height>
     </rect>
@@ -62,8 +62,8 @@
   <widget class="QLabel" name="launch_Title2">
    <property name="geometry">
     <rect>
-     <x>220</x>
-     <y>170</y>
+     <x>400</x>
+     <y>240</y>
      <width>571</width>
      <height>31</height>
     </rect>
@@ -85,8 +85,8 @@
   <widget class="QLabel" name="launch_pkgText">
    <property name="geometry">
     <rect>
-     <x>130</x>
-     <y>330</y>
+     <x>310</x>
+     <y>400</y>
      <width>201</width>
      <height>41</height>
     </rect>
@@ -111,8 +111,8 @@
   <widget class="QPushButton" name="launch_pkgButton">
    <property name="geometry">
     <rect>
-     <x>690</x>
-     <y>330</y>
+     <x>870</x>
+     <y>400</y>
      <width>141</width>
      <height>41</height>
     </rect>
@@ -131,8 +131,8 @@
   <widget class="QLineEdit" name="launch_pkgInput">
    <property name="geometry">
     <rect>
-     <x>330</x>
-     <y>330</y>
+     <x>510</x>
+     <y>400</y>
      <width>351</width>
      <height>41</height>
     </rect>
@@ -144,8 +144,8 @@
   <widget class="QPushButton" name="launch_configButton">
    <property name="geometry">
     <rect>
-     <x>690</x>
-     <y>430</y>
+     <x>870</x>
+     <y>500</y>
      <width>141</width>
      <height>41</height>
     </rect>
@@ -163,8 +163,8 @@
   <widget class="QComboBox" name="launch_configForm">
    <property name="geometry">
     <rect>
-     <x>130</x>
-     <y>430</y>
+     <x>310</x>
+     <y>500</y>
      <width>551</width>
      <height>41</height>
     </rect>
@@ -179,8 +179,8 @@
   <widget class="QLabel" name="launch_configText">
    <property name="geometry">
     <rect>
-     <x>130</x>
-     <y>390</y>
+     <x>310</x>
+     <y>460</y>
      <width>701</width>
      <height>41</height>
     </rect>
@@ -205,8 +205,8 @@
   <widget class="QLabel" name="launch_envText">
    <property name="geometry">
     <rect>
-     <x>130</x>
-     <y>490</y>
+     <x>310</x>
+     <y>560</y>
      <width>701</width>
      <height>41</height>
     </rect>
@@ -231,8 +231,8 @@
   <widget class="QComboBox" name="launch_envForm">
    <property name="geometry">
     <rect>
-     <x>130</x>
-     <y>530</y>
+     <x>310</x>
+     <y>600</y>
      <width>551</width>
      <height>41</height>
     </rect>
@@ -247,8 +247,8 @@
   <widget class="QPushButton" name="launch_envButton">
    <property name="geometry">
     <rect>
-     <x>690</x>
-     <y>530</y>
+     <x>870</x>
+     <y>600</y>
      <width>141</width>
      <height>41</height>
     </rect>
@@ -266,8 +266,8 @@
   <widget class="QPushButton" name="launch_rstButton">
    <property name="geometry">
     <rect>
-     <x>840</x>
-     <y>330</y>
+     <x>1020</x>
+     <y>400</y>
      <width>91</width>
      <height>41</height>
     </rect>
@@ -286,8 +286,8 @@
   <widget class="QWidget" name="launch_BringupWidget" native="true">
    <property name="geometry">
     <rect>
-     <x>130</x>
-     <y>590</y>
+     <x>310</x>
+     <y>660</y>
      <width>701</width>
      <height>41</height>
     </rect>

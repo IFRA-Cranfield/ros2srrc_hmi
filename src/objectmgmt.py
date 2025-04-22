@@ -58,7 +58,7 @@ class OMWindow(QWidget):
 
     LOG_SIGNAL = QtCore.pyqtSignal(str)
 
-    def __init__(self, HMIWindow, MoveIt2Window):
+    def __init__(self, WINDOW, GUIMain):
 
         # Initialise:
         super(OMWindow, self).__init__()
@@ -68,14 +68,13 @@ class OMWindow(QWidget):
         uic.loadUi(PATH + "/ui/objectmgmt.ui", self)
 
         # ===== VARIABLES ===== #
-        self.HMI = HMIWindow
-        self.MV = MoveIt2Window
+        self.WDW = WINDOW
+        self.GUIMain = GUIMain
 
-        self.EXECUTOR = self.MV.EXECUTOR
+        self.EXECUTOR = self.WDW.EXECUTOR
+        self.ObjectList = self.WDW.ObjectList
 
-        self.ObjectList = self.MV.ObjectList
-
-        self.defaultPKG = MoveIt2Window.PACKAGE
+        self.defaultPKG = self.WDW.PACKAGE
 
         self.PACKAGE = None
         self.OBJECT = None
@@ -103,12 +102,17 @@ class OMWindow(QWidget):
         self.qz = self.findChild(QLineEdit, "objectmgmt_qz")
         self.qw = self.findChild(QLineEdit, "objectmgmt_qw")
 
+        self.xVAL = 0.0
+        self.yVAL = 0.0
+        self.zVAL = 0.0
+        self.qxVAL = 0.0
+        self.qyVAL = 0.0
+        self.qzVAL = 0.0
+        self.qwVAL = 0.0
+
         # Form:
         self.ObjForm = self.findChild(QComboBox, "objectmgmt_ObjectForm")
         self.DelForm = self.findChild(QComboBox, "objectmgmt_DeleteForm")
-
-        # CAMERA WINDOW:
-        self.CAMWindow = self.findChild(QLabel, "objectmgmt_CAM")
 
         # ===== FUNCTIONS ===== #
         # Click Button:
@@ -123,10 +127,6 @@ class OMWindow(QWidget):
 
         # LOG -> Window opened:
         self.AppendLOG("OMWindow ready.")
-        
-        # CAMERA NODE:
-        self.CAMnode = ImgSUB(self.CAMWindow, self.CAMWindow.width(), self.CAMWindow.height())
-        self.EXECUTOR.add_node(self.CAMnode)
 
         # ENTITY NODE:
         self.EntityNode = EntityClient(self)
@@ -138,13 +138,6 @@ class OMWindow(QWidget):
         # ===== PyQt WINDOW ===== #
         self.show()  
 
-    def AppendLOG(self, MSG):
-    
-        now = datetime.datetime.now()
-        self.HMI.LOG.append("(" + now.strftime('%Y-%m-%d %H:%M:%S') + ") - OM WINDOW")
-        self.HMI.LOG.append("Message: " + MSG)
-        self.HMI.LOG.append("")
-
     def RESET(self):
         
         # 1. BUTTONS:
@@ -154,7 +147,6 @@ class OMWindow(QWidget):
         self.ObjSelectButton.setEnabled(False)
         
         self.SpawnButton.setEnabled(False)
-        self.DeleteButton.setEnabled(True)
 
         # 2. INPUTS:
         self.PkgText.setText(self.defaultPKG + "_gazebo")
@@ -169,6 +161,12 @@ class OMWindow(QWidget):
         # 3. FORMS:
         self.ObjForm.clear()
         self.InitDELETEform()
+
+        # Check if -> DelForm is empty:
+        if self.DelForm.count() == 0:
+            self.DeleteButton.setEnabled(False)
+        else:
+            self.DeleteButton.setEnabled(True)
 
         # 4. VARIABLES:
         self.PACKAGE = None
@@ -209,13 +207,13 @@ class OMWindow(QWidget):
         self.ObjSelectButton.setEnabled(False)
         self.SpawnButton.setEnabled(True)
 
-        self.x.setText("0.0")
-        self.y.setText("0.0")
-        self.z.setText("0.0")
-        self.qx.setText("0.0")
-        self.qy.setText("0.0")
-        self.qz.setText("0.0")
-        self.qw.setText("0.0")
+        self.x.setText(str(self.xVAL))
+        self.y.setText(str(self.yVAL))
+        self.z.setText(str(self.zVAL))
+        self.qx.setText(str(self.qxVAL))
+        self.qy.setText(str(self.qyVAL))
+        self.qz.setText(str(self.qzVAL))
+        self.qw.setText(str(self.qwVAL))
 
     def SPAWN(self):
 
@@ -223,31 +221,31 @@ class OMWindow(QWidget):
         check = True
         
         if (self.isfloat(self.x.text())):
-            X = float(self.x.text())
+            self.xVAL = float(self.x.text())
         else:
             check = False
         if (self.isfloat(self.y.text())):
-            Y = float(self.y.text())
+            self.yVAL = float(self.y.text())
         else:
             check = False
         if (self.isfloat(self.z.text())):
-            Z = float(self.z.text())
+            self.zVAL = float(self.z.text())
         else:
             check = False
         if (self.isfloat(self.qx.text())):
-            QX = float(self.qx.text())
+            self.qxVAL = float(self.qx.text())
         else:
             check = False
         if (self.isfloat(self.qy.text())):
-            QY = float(self.qy.text())
+            self.qyVAL = float(self.qy.text())
         else:
             check = False
         if (self.isfloat(self.qz.text())):
-            QZ = float(self.qz.text())
+            self.qzVAL = float(self.qz.text())
         else:
             check = False
         if (self.isfloat(self.qw.text())):
-            QW = float(self.qw.text())
+            self.qwVAL = float(self.qw.text())
         else:
             check = False
 
@@ -255,7 +253,7 @@ class OMWindow(QWidget):
             self.AppendLOG("ERROR -> 6DoF Pose values must be float numbers. Please try again.")
             return()
         
-        self.EntityNode.SPAWN(self.PACKAGE, self.OBJECT, X, Y, Z, QX, QY, QZ, QW)
+        self.EntityNode.SPAWN(self.PACKAGE, self.OBJECT, self.xVAL, self.yVAL, self.zVAL, self.qxVAL, self.qyVAL, self.qzVAL, self.qwVAL)
 
     def DELETE(self):
 
@@ -270,6 +268,13 @@ class OMWindow(QWidget):
             return True
         except ValueError:
             return False
+        
+    def AppendLOG(self, MSG):
+    
+        now = datetime.datetime.now()
+        self.WDW.HMI.LOG.append("(" + now.strftime('%Y-%m-%d %H:%M:%S') + ") - OM WINDOW")
+        self.WDW.HMI.LOG.append("Message: " + MSG)
+        self.WDW.HMI.LOG.append("")
 
     # ========================================= # 
 
@@ -279,17 +284,12 @@ class OMWindow(QWidget):
     # Execute if EDIT WINDOW is CLOSED:
     def closeEvent(self, *args, **kwargs):
 
-        self.MV.ObjectList = self.ObjectList
-
-        self.EXECUTOR.remove_node(self.CAMnode)
-        #self.CAMnode.destroy_node()
+        self.WDW.ObjectList = self.ObjectList
 
         self.EXECUTOR.remove_node(self.EntityNode)
-        #self.CAMnode.destroy_node()
+        self.EntityNode.destroy_node()
 
-        self.HMI.HMIWindow.removeWidget(self)
-
-        self.EXECUTOR.add_node(self.MV.CAMnode)
-        self.MV.show()
+        self.WDW.GUI.removeWidget(self)
+        self.GUIMain.show()
 
         self.AppendLOG("Window closed.")

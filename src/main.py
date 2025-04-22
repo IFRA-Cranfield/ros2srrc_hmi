@@ -71,6 +71,9 @@ class MainWindow(QMainWindow):
         cp = QDesktopWidget().availableGeometry().center()
         qr.moveCenter(cp)
         self.move(qr.topLeft())
+
+        self.setFixedSize(1800,950)
+
         self.show()     
 
 # ===================================================================================== #

@@ -1,6 +1,6 @@
-<?xml version="1.0"?>
-
-<!-- 
+#!/usr/bin/python3
+import sys
+sys.dont_write_bytecode = True
 
 # ===================================== COPYRIGHT ===================================== #
 #                                                                                       #
@@ -30,75 +30,72 @@
 # You can cite our work with the following statement:
 # IFRA-Cranfield (2023) ROS 2 Sim-to-Real Robot Control. URL: https://github.com/IFRA-Cranfield/ros2_SimRealRobotControl.
 
--->
+# teachpendant.py
+# HMI -> Teach Pendant.
 
-<robot xmlns:xacro="http://wiki.ros.org/xacro">
+# ===== IMPORT REQUIRED COMPONENTS ===== #
+# PyQt5:
+from PyQt5 import QtCore, QtGui, QtWidgets, uic
+from PyQt5.QtWidgets import *
+# Extra:
+import sys,os
 
-  <xacro:macro name="HMI_camera" params="x y z roll pitch yaw">
+# HMI Windows:
+from tp import TPMain_Window
+from pm import PMMain_Window
+from objectmgmt import OMWindow
 
-    <!-- HMI Camera -->
-    <link name="HMI_camera_link">
-      <collision>
-        <origin xyz="0 0 0" rpy="0 0 0"/>
-        <geometry>
-          <box size="0.01 0.01 0.01"/>
-        </geometry>
-      </collision>
-      <visual>
-        <origin xyz="0 0 0" rpy="0 0 0"/>
-        <geometry>
-          <box size="0.01 0.01 0.01"/>
-        </geometry>
-      </visual>
-      <inertial>
-        <mass value="1.0" />
-        <origin xyz="0 0 0" rpy="0 0 0"/>
-        <inertia ixx="0.0" ixy="0.0" ixz="0.0" iyy="0.0" iyz="0.0" izz="0.0" />
-      </inertial>
-    </link>
+# ===================================================================================================== #
+# ===================================================================================================== #
 
-    <joint name="HMI_camera_joint" type="fixed">
-      <origin xyz="${x} ${y} ${z}" rpy="${roll} ${pitch} ${yaw}"/>
-      <parent link="world"/>
-      <child link="HMI_camera_link"/>
-    </joint>
+# GUI WINDOW:
 
-    <gazebo reference="HMI_camera_link">
-      <sensor name="HMI_camera" type="camera">
+class GUI_Window(QWidget):
+
+    def __init__(self, WINDOW, OPTION):
+
+        # Initialise:
+        super(GUI_Window, self).__init__()
+
+        # Load the .ui file:
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        uic.loadUi(PATH + "/ui/gui.ui", self)
+
+        # ===== VARIABLES ===== #
+        self.WDW = WINDOW
+
+        # ===== WIDGETS ===== #
+        # Button:
+        self.TPButton = self.findChild(QPushButton, "gui_TPButton")
+        self.PMButton = self.findChild(QPushButton, "gui_PMButton")
+        self.OMButton = self.findChild(QPushButton, "gui_OMButton")
         
-        <update_rate>30</update_rate>
+        if OPTION == "Bringup":
+            self.OMButton.hide()
+
+        # ===== FUNCTIONS ===== #
+        # Click Button:
+        self.TPButton.clicked.connect(self.LaunchTP)
+        self.PMButton.clicked.connect(self.LaunchPM)
+        self.OMButton.clicked.connect(self.LaunchOM)
+        self.TPButton.setEnabled(False)
+        self.PMButton.setEnabled(False)
+        self.OMButton.setEnabled(False)
+
+        # ===== PyQt WINDOW ===== #
+        self.show()  
+
+    def LaunchTP(self):
         
-        <camera name="HMICamera">
-          <horizontal_fov>1.22</horizontal_fov>
-          <image>
-            <width>1920</width>
-            <height>1080</height>
-            <format>R8G8B8</format>
-          </image>
-          <clip>
-            <near>0.02</near>
-            <far>300</far>
-          </clip>
-          <noise>
-            <type>gaussian</type>
-            <mean>0.0</mean>
-            <stddev>0.007</stddev>
-          </noise>
-        </camera>
+        self.hide()
+        self.WDW.GUI.addWidget(TPMain_Window(self.WDW, self))
 
-        <plugin filename="libgazebo_ros_camera.so" name="HMI_camera_controller">
-          <robotNamespace/>
-          <alwaysOn>true</alwaysOn>
-          <updateRate>0.0</updateRate>
-          <cameraName>HMI_camera</cameraName>
-          <imageTopicName>image_raw</imageTopicName>
-          <cameraInfoTopicName>camera_info</cameraInfoTopicName>
-          <frameName>HMI_camera</frameName>
-          <hackBaseline>0.07</hackBaseline>
-        </plugin>
-
-      </sensor>
-    </gazebo>
-
-  </xacro:macro>
-</robot>
+    def LaunchPM(self):
+        
+        self.hide()
+        self.WDW.GUI.addWidget(PMMain_Window(self.WDW, self))
+    
+    def LaunchOM(self):
+        
+        self.hide()
+        self.WDW.GUI.addWidget(OMWindow(self.WDW, self))

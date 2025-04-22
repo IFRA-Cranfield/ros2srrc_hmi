@@ -2,13 +2,28 @@
 <ui version="4.0">
  <class>ros2srrc_HMI</class>
  <widget class="QWidget" name="ros2srrc_HMI">
+  <property name="enabled">
+   <bool>true</bool>
+  </property>
   <property name="geometry">
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1400</width>
-    <height>900</height>
+    <width>1800</width>
+    <height>950</height>
    </rect>
+  </property>
+  <property name="sizePolicy">
+   <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+    <horstretch>0</horstretch>
+    <verstretch>0</verstretch>
+   </sizepolicy>
+  </property>
+  <property name="minimumSize">
+   <size>
+    <width>1800</width>
+    <height>950</height>
+   </size>
   </property>
   <property name="font">
    <font>
@@ -21,8 +36,8 @@
   <widget class="QLabel" name="main_LogText">
    <property name="geometry">
     <rect>
-     <x>1040</x>
-     <y>20</y>
+     <x>1450</x>
+     <y>10</y>
      <width>191</width>
      <height>31</height>
     </rect>
@@ -50,20 +65,20 @@
   <widget class="QTextBrowser" name="main_LogWindow">
    <property name="geometry">
     <rect>
-     <x>1040</x>
-     <y>50</y>
+     <x>1450</x>
+     <y>40</y>
      <width>331</width>
-     <height>731</height>
+     <height>621</height>
     </rect>
    </property>
   </widget>
   <widget class="QLabel" name="main_CUlogo">
    <property name="geometry">
     <rect>
-     <x>1300</x>
-     <y>800</y>
-     <width>101</width>
-     <height>101</height>
+     <x>1630</x>
+     <y>790</y>
+     <width>151</width>
+     <height>151</height>
     </rect>
    </property>
    <property name="text">
@@ -79,10 +94,10 @@
   <widget class="QLabel" name="main_EPSRClogo">
    <property name="geometry">
     <rect>
-     <x>20</x>
-     <y>810</y>
-     <width>231</width>
-     <height>61</height>
+     <x>1470</x>
+     <y>680</y>
+     <width>301</width>
+     <height>81</height>
     </rect>
    </property>
    <property name="text">
@@ -99,7 +114,7 @@
    <property name="geometry">
     <rect>
      <x>20</x>
-     <y>20</y>
+     <y>10</y>
      <width>1011</width>
      <height>31</height>
     </rect>
@@ -128,9 +143,9 @@
    <property name="geometry">
     <rect>
      <x>20</x>
-     <y>50</y>
-     <width>1011</width>
-     <height>731</height>
+     <y>40</y>
+     <width>1411</width>
+     <height>891</height>
     </rect>
    </property>
    <property name="frameShape">
@@ -150,8 +165,8 @@
      <rect>
       <x>10</x>
       <y>10</y>
-      <width>991</width>
-      <height>711</height>
+      <width>1391</width>
+      <height>871</height>
      </rect>
     </property>
     <layout class="QGridLayout" name="main_WINDOW"/>
@@ -160,10 +175,10 @@
   <widget class="QLabel" name="main_IFRAlogo">
    <property name="geometry">
     <rect>
-     <x>1190</x>
-     <y>800</y>
-     <width>91</width>
-     <height>91</height>
+     <x>1480</x>
+     <y>790</y>
+     <width>121</width>
+     <height>131</height>
     </rect>
    </property>
    <property name="text">

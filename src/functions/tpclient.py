@@ -80,18 +80,18 @@ class TPServer(Node):
         
         # End Effector:
         if len(self.WINDOW.ObjectList) == 0:
-            self.EndEffector = getEEClient(self.WINDOW.ROB, self.WINDOW.EE, self.WINDOW.WDW, None)
+            self.EndEffector = getEEClient(self.WINDOW.ROB, self.WINDOW.EE, self.WINDOW.ENV, None)
         else:
-            self.EndEffector = getEEClient(self.WINDOW.ROB, self.WINDOW.EE, self.WINDOW.WDW, self.WINDOW.ObjectList)
+            self.EndEffector = getEEClient(self.WINDOW.ROB, self.WINDOW.EE, self.WINDOW.ENV, self.WINDOW.ObjectList)
 
         self.EXECUTING = False
 
     def initEE(self):
         del self.EndEffector
         if len(self.WINDOW.ObjectList) == 0:
-            self.EndEffector = getEEClient(self.WINDOW.ROB, self.WINDOW.EE, self.WINDOW.WDW, None)
+            self.EndEffector = getEEClient(self.WINDOW.ROB, self.WINDOW.EE, self.WINDOW.ENV, None)
         else:
-            self.EndEffector = getEEClient(self.WINDOW.ROB, self.WINDOW.EE, self.WINDOW.WDW, self.WINDOW.ObjectList)
+            self.EndEffector = getEEClient(self.WINDOW.ROB, self.WINDOW.EE, self.WINDOW.ENV, self.WINDOW.ObjectList)
 
     def service_Callback(self, request, response):
 

@@ -106,8 +106,11 @@ class EntityClient(Node):
                 else:
                     self.WINDOW.LOG_SIGNAL.emit("/SpawnEntity RESULT: " + str(spawnRES.status_message))
 
-                    # ADD -> SPAWNED OBJECT TO ObjectList:
-                    self.WINDOW.ObjectList.append(NAME)
+                    if ("already exists") in str(spawnRES.status_message):
+                        None
+                    else:
+                        # ADD -> SPAWNED OBJECT TO ObjectList:
+                        self.WINDOW.ObjectList.append(NAME)
 
                 break
 
@@ -129,8 +132,12 @@ class EntityClient(Node):
                 else:
                     self.WINDOW.LOG_SIGNAL.emit("/DeleteEntity RESULT: " + str(deleteRES.status_message))
 
-                    # REMOVE -> DELETED OBJECT FROM ObjectList:
-                    self.WINDOW.ObjectList.remove(NAME)
+                    
+                    if ("does not exist") in str(deleteRES.status_message):
+                        None
+                    else:
+                        # REMOVE -> DELETED OBJECT FROM ObjectList:
+                        self.WINDOW.ObjectList.remove(NAME)
 
                 break
             

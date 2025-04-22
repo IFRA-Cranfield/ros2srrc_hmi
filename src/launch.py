@@ -35,7 +35,7 @@ sys.dont_write_bytecode = True
 
 # ===== IMPORT REQUIRED COMPONENTS ===== #
 # PyQt5:
-from PyQt5 import QtCore, QtGui, QtWidgets, uic
+from PyQt5 import uic
 from PyQt5.QtWidgets import *
 # Extra:
 import sys
@@ -46,9 +46,7 @@ import rclpy
 from functions.configcheck import CHECK
 
 # HMI Windows:
-from gazebo import GazeboWindow
-from moveit2 import MoveIt2Window
-from bringup import BringupWindow
+from env import ifraHMI
 
 # =============================================================================== #
 # CLASS -> LaunchWindow(QWidget):
@@ -75,9 +73,7 @@ class LaunchWindow(QWidget):
         self.ENV = None
         self.IP = None
         
-        self.GzWindow = None
-        self.MvWindow = None
-        self.BrWindow = None
+        self.ENVWindow = None
 
         # ===== WIDGETS ===== #
         # Input:
@@ -109,7 +105,7 @@ class LaunchWindow(QWidget):
 
         # LOG -> Window opened:
         now = datetime.datetime.now()
-        self.HMI.LOG.append("(" + now.strftime('%Y-%m-%d %H:%M:%S') + ") - ROS2srrc HMI")
+        self.HMI.LOG.append("(" + now.strftime('%Y-%m-%d %H:%M:%S') + ") - ros2srrc HMI")
         self.HMI.LOG.append("Message: HMI launched.")
         self.HMI.LOG.append("")
 
@@ -209,7 +205,7 @@ class LaunchWindow(QWidget):
             self.LAUNCH()
         
         else:
-            self.ENV = "bringup"
+            self.ENV = "Bringup"
             
             self.RobotIP.setText("0.0.0.0")
             self.BringupWidget.show()
@@ -227,25 +223,26 @@ class LaunchWindow(QWidget):
         
         if self.ENV == "Gazebo":
             
-            if self.GzWindow is None:
-                self.GzWindow = GazeboWindow(self.HMI, self)
-                self.HMI.HMIWindow.addWidget(self.GzWindow)
+            if self.ENVWindow is None:
+                self.ENVWindow = ifraHMI("Gazebo", self.HMI, self)
+                self.HMI.HMIWindow.addWidget(self.ENVWindow)
             else:
-                self.GzWindow.relaunch()
+                self.ENVWindow.relaunch("Gazebo")
                 
         elif self.ENV == "MoveIt!2":
             
-            if self.ENV == "MoveIt!2":
-                self.MvWindow = MoveIt2Window(self.HMI, self)
-                self.HMI.HMIWindow.addWidget(self.MvWindow)
+            if self.ENVWindow is None:
+                self.ENVWindow = ifraHMI("MoveIt!2", self.HMI, self)
+                self.HMI.HMIWindow.addWidget(self.ENVWindow)
             else:
-                self.MvWindow.relaunch()
+                self.ENVWindow.relaunch("MoveIt!2")
         
         else:
-            if self.BrWindow is None:
-                self.BrWindow = BringupWindow(self.HMI, self)
-                self.HMI.HMIWindow.addWidget(self.BrWindow)
+            
+            if self.ENVWindow is None:
+                self.ENVWindow = ifraHMI("Bringup", self.HMI, self)
+                self.HMI.HMIWindow.addWidget(self.ENVWindow)
             else:
-                self.BrWindow.relaunch()
+                self.ENVWindow.relaunch("Bringup")
 
         self.FN_Reset(LOG=False)

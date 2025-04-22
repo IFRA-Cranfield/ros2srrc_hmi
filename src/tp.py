@@ -38,10 +38,13 @@ sys.dont_write_bytecode = True
 from PyQt5 import QtCore, QtGui, QtWidgets, uic
 from PyQt5.QtWidgets import *
 # Extra:
-import sys,os,time
+import sys,os,time, datetime
 
 # EEForm:
 from functions.getEE import LoadEEForm
+
+# TP SERVER + CLIENT:
+from functions.tpclient import TPClient, TPServer
 
 # ===================================================================================================== #
 # ===================================================================================================== #
@@ -50,7 +53,9 @@ from functions.getEE import LoadEEForm
 
 class TPMain_Window(QWidget):
 
-    def __init__(self, TPWindow):
+    LOG_SIGNAL = QtCore.pyqtSignal(str)
+
+    def __init__(self, WINDOW, GUIMain):
 
         # Initialise:
         super(TPMain_Window, self).__init__()
@@ -59,26 +64,45 @@ class TPMain_Window(QWidget):
         PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
         uic.loadUi(PATH + "/ui/tp_main.ui", self)
 
-        # ===== VARIABLES ===== #
-        self.TP = TPWindow
+        # ===== VARIABLES ===== 
+        self.WDW = WINDOW
+        self.ROB = self.WDW.ROB
+        self.EE = self.WDW.EE
+        self.ENV = self.WDW.CurrentEnvironment
+        self.GUIMain = GUIMain
 
-        self.WDW = self.TP.WDW
-        self.ROB = self.TP.ROB
-        self.EE = self.TP.EE
+        # ObjectList:
+        if self.ENV == "MoveIt!2":
+            self.ObjectList = self.WDW.ObjectList
+        else:
+            self.ObjectList = []
 
         # ===== WIDGETS ===== #
         # Button:
+        self.BackButton = self.findChild(QPushButton, "tp_main_BackButton")
         self.Button = self.findChild(QPushButton, "tp_main_Button")
         # Form:
         self.Form = self.findChild(QComboBox, "tp_main_FORM")
 
-        OPTIONS = LoadEEForm(self.EE,self.WDW)
+        OPTIONS = LoadEEForm(self.EE,self.ENV)
         for x in OPTIONS:
             self.Form.addItem(x)
 
         # ===== FUNCTIONS ===== #
         # Click Button:
         self.Button.clicked.connect(self.SELECT)
+        self.BackButton.clicked.connect(self.BACK)
+        # Signal:
+        self.LOG_SIGNAL.connect(self.AppendLOG)
+
+        # Init: TP Client + TP Server:
+        self.TPServer = TPServer(self)
+        self.WDW.EXECUTOR.add_node(self.TPServer)
+        self.TPClient = TPClient()
+        self.WDW.EXECUTOR.add_node(self.TPClient)
+
+        # LOG:
+        self.AppendLOG("Teach Pendant window opened.")
 
         # ===== PyQt WINDOW ===== #
         self.show()  
@@ -86,44 +110,78 @@ class TPMain_Window(QWidget):
     def SELECT(self):
 
         MODE = self.Form.currentText()
-        self.TP.AppendLOG("TP Mode selected -> " + MODE)
+        self.AppendLOG("TP Mode selected -> " + MODE)
 
         if MODE == "Robot Movement -> RobMove":
-            self.TP.TPWindow.addWidget(RobMove_Window(self.TP, self))
+            self.WDW.GUI.addWidget(RobMove_Window(self.WDW, self))
         elif MODE == "Robot Movement -> MoveJ":
-            self.TP.TPWindow.addWidget(MoveJ_Window(self.TP, self))
+            self.WDW.GUI.addWidget(MoveJ_Window(self.WDW, self))
         elif MODE == "Robot Movement -> MoveR":
-            self.TP.TPWindow.addWidget(MoveR_Window(self.TP, self))
+            self.WDW.GUI.addWidget(MoveR_Window(self.WDW, self))
         elif MODE == "Robot Movement -> MoveL":
-            self.TP.TPWindow.addWidget(MoveL_Window(self.TP, self))
+            self.WDW.GUI.addWidget(MoveL_Window(self.WDW, self))
         elif MODE == "Robot Movement -> MoveROT":
-            self.TP.TPWindow.addWidget(MoveROT_Window(self.TP, self))
+            self.WDW.GUI.addWidget(MoveROT_Window(self.WDW, self))
         elif MODE == "Robot Movement -> MoveRP":
-            self.TP.TPWindow.addWidget(MoveRP_Window(self.TP, self))
+            self.WDW.GUI.addWidget(MoveRP_Window(self.WDW, self))
         
         elif MODE == "End Effector -> MoveG":
-            self.TP.TPWindow.addWidget(MoveG_Window(self.TP, self))
+            self.WDW.GUI.addWidget(MoveG_Window(self.WDW, self))
 
         elif MODE == "End Effector -> Parallel Gripper":
-            self.TP.TPWindow.addWidget(PG_Window(self.TP, self))
+            self.WDW.GUI.addWidget(PG_Window(self.WDW, self))
         elif MODE == "End Effector -> Vacuum Gripper":
-            self.TP.TPWindow.addWidget(VG_Window(self.TP, self))
+            self.WDW.GUI.addWidget(VG_Window(self.WDW, self))
         
         elif MODE == "End Effector -> Schunk Gripper (ABB)":
-            self.TP.TPWindow.addWidget(Schunk_Window(self.TP, self))
+            self.WDW.GUI.addWidget(Schunk_Window(self.WDW, self))
         elif MODE == "End Effector -> Vacuum Gripper (ABB)":
-            self.TP.TPWindow.addWidget(VGR_Window(self.TP, self))
+            self.WDW.GUI.addWidget(VGR_Window(self.WDW, self))
         elif MODE == "End Effector -> Zimmer GPP5010nc Gripper (ABB)":
-            self.TP.TPWindow.addWidget(Zimmer_Window(self.TP, self))
+            self.WDW.GUI.addWidget(Zimmer_Window(self.WDW, self))
         elif MODE == "End Effector -> Robotiq Gripper (UR)":
-            self.TP.TPWindow.addWidget(Robotiq_Window(self.TP, self))
+            self.WDW.GUI.addWidget(Robotiq_Window(self.WDW, self))
 
         self.hide()
 
     def CancelTP(self, WINDOW):
 
-        self.TP.TPServer.CANCELtp()
+        self.TPServer.CANCELtp()
         WINDOW.RESET()
+
+    def RST(self, WINDOW):
+        self.ResetWindow = WINDOW
+
+    def RESET(self):
+        self.ResetWindow.RESET()
+
+    def AppendLOG(self, MSG):
+    
+        now = datetime.datetime.now()
+        self.WDW.HMI.LOG.append("(" + now.strftime('%Y-%m-%d %H:%M:%S') + ") - TP WINDOW")
+        self.WDW.HMI.LOG.append("Message: " + MSG)
+        self.WDW.HMI.LOG.append("")
+
+    # ========================================= # 
+
+    def BACK(self):
+        self.close()
+
+    # Execute if EDIT WINDOW is CLOSED:
+    def closeEvent(self, *args, **kwargs):
+
+        self.TPServer.CANCELtp()
+        time.sleep(0.25)
+
+        self.WDW.EXECUTOR.remove_node(self.TPServer)
+        self.WDW.EXECUTOR.remove_node(self.TPClient)
+        self.TPServer.destroy_node()
+        self.TPClient.destroy_node()
+
+        self.WDW.GUI.removeWidget(self)
+        self.GUIMain.show()
+
+        self.AppendLOG("Window closed.")
 
 # ===================================================================================================== #
 # ===================================================================================================== #
@@ -132,7 +190,7 @@ class TPMain_Window(QWidget):
 
 class RobMove_Window(QWidget):
 
-    def __init__(self, TPWindow, TPMainWindow):
+    def __init__(self, WINDOW, TPMainWindow):
 
         # Initialise:
         super(RobMove_Window, self).__init__()
@@ -142,10 +200,10 @@ class RobMove_Window(QWidget):
         uic.loadUi(PATH + "/ui/tp_robmove.ui", self)
 
         # ===== VARIABLES ===== #
-        self.TP = TPWindow
+        self.WDW = WINDOW
         self.TPMain = TPMainWindow
 
-        self.TP.RST(self)
+        self.TPMain.RST(self)
 
         # ===== WIDGETS ===== #
         # Button:
@@ -178,7 +236,7 @@ class RobMove_Window(QWidget):
 
     def EXECUTE_PTP(self):
 
-        self.TP.AppendLOG("Executing RobMove (PTP) Robot Movement...")
+        self.TPMain.AppendLOG("Executing RobMove (PTP) Robot Movement...")
 
         self.MODE = "PTP"
         self.Button_PTP.setEnabled(False)
@@ -189,7 +247,7 @@ class RobMove_Window(QWidget):
 
     def EXECUTE_LIN(self):
 
-        self.TP.AppendLOG("Executing RobMove (LIN) Robot Movement...")
+        self.TPMain.AppendLOG("Executing RobMove (LIN) Robot Movement...")
 
         self.MODE = "LIN"
         self.Button_PTP.setEnabled(False)
@@ -206,42 +264,42 @@ class RobMove_Window(QWidget):
         # Speed:
         CHECK, SPEED = CheckFloat(self.SPEED.text())
         if (not CHECK) or (SPEED <= 0.0) or (SPEED > 1.0):
-            self.TP.AppendLOG("ERROR -> SPEED must be a FLOAT with value (0,1].")
+            self.TPMain.AppendLOG("ERROR -> SPEED must be a FLOAT with value (0,1].")
             inputCHECK = False
 
         # RobPose:
         CHECK, x = CheckFloat(self.x.text())
         if not CHECK:
-            self.TP.AppendLOG("ERROR -> x must be a FLOAT number.")
+            self.TPMain.AppendLOG("ERROR -> x must be a FLOAT number.")
             inputCHECK = False
         CHECK, y = CheckFloat(self.y.text())
         if not CHECK:
-            self.TP.AppendLOG("ERROR -> y must be a FLOAT number.")
+            self.TPMain.AppendLOG("ERROR -> y must be a FLOAT number.")
             inputCHECK = False
         CHECK, z = CheckFloat(self.z.text())
         if not CHECK:
-            self.TP.AppendLOG("ERROR -> z must be a FLOAT number.")
+            self.TPMain.AppendLOG("ERROR -> z must be a FLOAT number.")
             inputCHECK = False
         CHECK, qx = CheckFloat(self.qx.text())
         if not CHECK:
-            self.TP.AppendLOG("ERROR -> qx must be a FLOAT number.")
+            self.TPMain.AppendLOG("ERROR -> qx must be a FLOAT number.")
             inputCHECK = False
         CHECK, qy = CheckFloat(self.qy.text())
         if not CHECK:
-            self.TP.AppendLOG("ERROR -> qy must be a FLOAT number.")
+            self.TPMain.AppendLOG("ERROR -> qy must be a FLOAT number.")
             inputCHECK = False
         CHECK, qz = CheckFloat(self.qz.text())
         if not CHECK:
-            self.TP.AppendLOG("ERROR -> qz must be a FLOAT number.")
+            self.TPMain.AppendLOG("ERROR -> qz must be a FLOAT number.")
             inputCHECK = False
         CHECK, qw = CheckFloat(self.qw.text())
         if not CHECK:
-            self.TP.AppendLOG("ERROR -> qw must be a FLOAT number.")
+            self.TPMain.AppendLOG("ERROR -> qw must be a FLOAT number.")
             inputCHECK = False
 
         # 2. EXECUTE RobMove MOVEMENT:
         if inputCHECK:
-            self.TP.TPClient.RobMove_EXECUTE(TYPE=self.MODE, SPEED=SPEED, x=x, y=y, z=z, qx=qx, qy=qy, qz=qz, qw=qw)
+            self.TPMain.TPClient.RobMove_EXECUTE(TYPE=self.MODE, SPEED=SPEED, x=x, y=y, z=z, qx=qx, qy=qy, qz=qz, qw=qw)
         else:
             self.RESET()
 
@@ -249,13 +307,13 @@ class RobMove_Window(QWidget):
         
         time.sleep(0.5)
 
-        self.x.setText(self.TP.EEP_x.text())
-        self.y.setText(self.TP.EEP_y.text())
-        self.z.setText(self.TP.EEP_z.text())
-        self.qx.setText(self.TP.EEP_qx.text())
-        self.qy.setText(self.TP.EEP_qy.text())
-        self.qz.setText(self.TP.EEP_qz.text())
-        self.qw.setText(self.TP.EEP_qw.text())
+        self.x.setText(self.WDW.EEP_x.text())
+        self.y.setText(self.WDW.EEP_y.text())
+        self.z.setText(self.WDW.EEP_z.text())
+        self.qx.setText(self.WDW.EEP_qx.text())
+        self.qy.setText(self.WDW.EEP_qy.text())
+        self.qz.setText(self.WDW.EEP_qz.text())
+        self.qw.setText(self.WDW.EEP_qw.text())
         self.SPEED.setText("0.10")
 
         self.Button_PTP.setEnabled(True)
@@ -270,12 +328,12 @@ class RobMove_Window(QWidget):
     # Execute if EDIT WINDOW is CLOSED:
     def closeEvent(self, *args, **kwargs):
 
-        self.TP.TPServer.CANCELtp()
+        self.TPMain.TPServer.CANCELtp()
 
-        self.TP.TPWindow.removeWidget(self)
+        self.WDW.GUI.removeWidget(self)
         self.TPMain.show()
 
-        self.TP.AppendLOG("RobMove window closed.")
+        self.TPMain.AppendLOG("RobMove window closed.")
 
 # ===================================================================================================== #
 # ===================================================================================================== #
@@ -294,10 +352,10 @@ class MoveJ_Window(QWidget):
         uic.loadUi(PATH + "/ui/tp_movej.ui", self)
 
         # ===== VARIABLES ===== #
-        self.TP = TPWindow
+        self.WDW = TPWindow
         self.TPMain = TPMainWindow
 
-        self.TP.RST(self)
+        self.TPMain.RST(self)
 
         # ===== WIDGETS ===== #
         # Button:
@@ -329,7 +387,7 @@ class MoveJ_Window(QWidget):
     def Execute_MoveJ(self):
 
         # 0. INIT:
-        self.TP.AppendLOG("Executing MoveJ Robot Movement...")
+        self.TPMain.AppendLOG("Executing MoveJ Robot Movement...")
         self.ExecuteButton.setEnabled(False)
         self.CancelButton.setEnabled(True)
 
@@ -339,40 +397,40 @@ class MoveJ_Window(QWidget):
         # Speed:
         CHECK, SPEED = CheckFloat(self.SPEED.text())
         if (not CHECK) or (SPEED <= 0.0) or (SPEED > 1.0):
-            self.TP.AppendLOG("ERROR -> SPEED must be a FLOAT with value (0,1].")
+            self.TPMain.AppendLOG("ERROR -> SPEED must be a FLOAT with value (0,1].")
             inputCHECK = False
 
         # MoveJ:
         CHECK, J1 = CheckFloat(self.J1.text())
         if not CHECK:
-            self.TP.AppendLOG("ERROR -> J1 must be a FLOAT number.")
+            self.TPMain.AppendLOG("ERROR -> J1 must be a FLOAT number.")
             inputCHECK = False
         CHECK, J2 = CheckFloat(self.J2.text())
         if not CHECK:
-            self.TP.AppendLOG("ERROR -> J2 must be a FLOAT number.")
+            self.TPMain.AppendLOG("ERROR -> J2 must be a FLOAT number.")
             inputCHECK = False
         CHECK, J3 = CheckFloat(self.J3.text())
         if not CHECK:
-            self.TP.AppendLOG("ERROR -> J3 must be a FLOAT number.")
+            self.TPMain.AppendLOG("ERROR -> J3 must be a FLOAT number.")
             inputCHECK = False
         CHECK, J4 = CheckFloat(self.J4.text())
         if not CHECK:
-            self.TP.AppendLOG("ERROR -> J4 must be a FLOAT number.")
+            self.TPMain.AppendLOG("ERROR -> J4 must be a FLOAT number.")
             inputCHECK = False
         CHECK, J5 = CheckFloat(self.J5.text())
         if not CHECK:
-            self.TP.AppendLOG("ERROR -> J5 must be a FLOAT number.")
+            self.TPMain.AppendLOG("ERROR -> J5 must be a FLOAT number.")
             inputCHECK = False
         CHECK, J6 = CheckFloat(self.J6.text())
         if not CHECK:
-            self.TP.AppendLOG("ERROR -> J6 must be a FLOAT number.")
+            self.TPMain.AppendLOG("ERROR -> J6 must be a FLOAT number.")
             inputCHECK = False
         
         if self.J7.text() != "N/A":
             
             CHECK, J7 = CheckFloat(self.J7.text())
             if not CHECK:
-                self.TP.AppendLOG("ERROR -> J7 must be a FLOAT number.")
+                self.TPMain.AppendLOG("ERROR -> J7 must be a FLOAT number.")
                 inputCHECK = False
         
         else:
@@ -381,7 +439,7 @@ class MoveJ_Window(QWidget):
 
         # 2. EXECUTE MoveJ MOVEMENT:
         if inputCHECK:
-            self.TP.TPClient.MoveJ_EXECUTE(SPEED, J1, J2, J3, J4, J5, J6, J7)
+            self.TPMain.TPClient.MoveJ_EXECUTE(SPEED, J1, J2, J3, J4, J5, J6, J7)
         else:
             self.RESET()
 
@@ -389,13 +447,13 @@ class MoveJ_Window(QWidget):
         
         time.sleep(0.5)
 
-        self.J1.setText(self.TP.JS_J1.text())
-        self.J2.setText(self.TP.JS_J2.text())
-        self.J3.setText(self.TP.JS_J3.text())
-        self.J4.setText(self.TP.JS_J4.text())
-        self.J5.setText(self.TP.JS_J5.text())
-        self.J6.setText(self.TP.JS_J6.text())
-        self.J7.setText(self.TP.JS_J7.text())
+        self.J1.setText(self.WDW.JS_J1.text())
+        self.J2.setText(self.WDW.JS_J2.text())
+        self.J3.setText(self.WDW.JS_J3.text())
+        self.J4.setText(self.WDW.JS_J4.text())
+        self.J5.setText(self.WDW.JS_J5.text())
+        self.J6.setText(self.WDW.JS_J6.text())
+        self.J7.setText(self.WDW.JS_J7.text())
         self.SPEED.setText("0.10")
 
         self.ExecuteButton.setEnabled(True)
@@ -409,12 +467,12 @@ class MoveJ_Window(QWidget):
     # Execute if EDIT WINDOW is CLOSED:
     def closeEvent(self, *args, **kwargs):
 
-        self.TP.TPServer.CANCELtp()
+        self.TPMain.TPServer.CANCELtp()
 
-        self.TP.TPWindow.removeWidget(self)
+        self.WDW.GUI.removeWidget(self)
         self.TPMain.show()
 
-        self.TP.AppendLOG("MoveJ window closed.")
+        self.TPMain.AppendLOG("MoveJ window closed.")
 
 # ===================================================================================================== #
 # ===================================================================================================== #
@@ -433,10 +491,10 @@ class MoveR_Window(QWidget):
         uic.loadUi(PATH + "/ui/tp_mover.ui", self)
 
         # ===== VARIABLES ===== #
-        self.TP = TPWindow
+        self.WDW = TPWindow
         self.TPMain = TPMainWindow
 
-        self.TP.RST(self)
+        self.TPMain.RST(self)
 
         # ===== WIDGETS ===== #
         # Button:
@@ -463,7 +521,7 @@ class MoveR_Window(QWidget):
     def Execute_MoveR(self):
 
         # 0. INIT:
-        self.TP.AppendLOG("Executing MoveR Robot Movement...")
+        self.TPMain.AppendLOG("Executing MoveR Robot Movement...")
         self.ExecuteButton.setEnabled(False)
         self.CancelButton.setEnabled(True)
 
@@ -473,18 +531,18 @@ class MoveR_Window(QWidget):
         # Speed:
         CHECK, SPEED = CheckFloat(self.SPEED.text())
         if (not CHECK) or (SPEED <= 0.0) or (SPEED > 1.0):
-            self.TP.AppendLOG("ERROR -> SPEED must be a FLOAT with value (0,1].")
+            self.TPMain.AppendLOG("ERROR -> SPEED must be a FLOAT with value (0,1].")
             inputCHECK = False
 
         # MoveR:
         CHECK, VALUE = CheckFloat(self.VALUE.text())
         if not CHECK:
-            self.TP.AppendLOG("ERROR -> JointValue (deg) must be a FLOAT number.")
+            self.TPMain.AppendLOG("ERROR -> JointValue (deg) must be a FLOAT number.")
             inputCHECK = False
 
         # 2. EXECUTE MoveR MOVEMENT:
         if inputCHECK:
-            self.TP.TPClient.MoveR_EXECUTE(SPEED, self.JOINT.currentText(), VALUE)
+            self.TPMain.TPClient.MoveR_EXECUTE(SPEED, self.JOINT.currentText(), VALUE)
         else:
             self.RESET()
 
@@ -504,12 +562,12 @@ class MoveR_Window(QWidget):
     # Execute if EDIT WINDOW is CLOSED:
     def closeEvent(self, *args, **kwargs):
 
-        self.TP.TPServer.CANCELtp()
+        self.TPMain.TPServer.CANCELtp()
 
-        self.TP.TPWindow.removeWidget(self)
+        self.WDW.GUI.removeWidget(self)
         self.TPMain.show()
 
-        self.TP.AppendLOG("MoveR window closed.")
+        self.TPMain.AppendLOG("MoveR window closed.")
 
 # ===================================================================================================== #
 # ===================================================================================================== #
@@ -528,10 +586,10 @@ class MoveL_Window(QWidget):
         uic.loadUi(PATH + "/ui/tp_movel.ui", self)
 
         # ===== VARIABLES ===== #
-        self.TP = TPWindow
+        self.WDW = TPWindow
         self.TPMain = TPMainWindow
 
-        self.TP.RST(self)
+        self.TPMain.RST(self)
 
         # ===== WIDGETS ===== #
         # Button:
@@ -559,7 +617,7 @@ class MoveL_Window(QWidget):
     def Execute_MoveL(self):
 
         # 0. INIT:
-        self.TP.AppendLOG("Executing MoveL Robot Movement...")
+        self.TPMain.AppendLOG("Executing MoveL Robot Movement...")
         self.ExecuteButton.setEnabled(False)
         self.CancelButton.setEnabled(True)
 
@@ -569,26 +627,26 @@ class MoveL_Window(QWidget):
         # Speed:
         CHECK, SPEED = CheckFloat(self.SPEED.text())
         if (not CHECK) or (SPEED <= 0.0) or (SPEED > 1.0):
-            self.TP.AppendLOG("ERROR -> SPEED must be a FLOAT with value (0,1].")
+            self.TPMain.AppendLOG("ERROR -> SPEED must be a FLOAT with value (0,1].")
             inputCHECK = False
 
         # MoveL:
         CHECK, x = CheckFloat(self.x.text())
         if not CHECK:
-            self.TP.AppendLOG("ERROR -> x must be a FLOAT number.")
+            self.TPMain.AppendLOG("ERROR -> x must be a FLOAT number.")
             inputCHECK = False
         CHECK, y = CheckFloat(self.y.text())
         if not CHECK:
-            self.TP.AppendLOG("ERROR -> y must be a FLOAT number.")
+            self.TPMain.AppendLOG("ERROR -> y must be a FLOAT number.")
             inputCHECK = False
         CHECK, z = CheckFloat(self.z.text())
         if not CHECK:
-            self.TP.AppendLOG("ERROR -> z must be a FLOAT number.")
+            self.TPMain.AppendLOG("ERROR -> z must be a FLOAT number.")
             inputCHECK = False
 
         # 2. EXECUTE MoveL MOVEMENT:
         if inputCHECK:
-            self.TP.TPClient.MoveL_EXECUTE(SPEED, x, y, z)
+            self.TPMain.TPClient.MoveL_EXECUTE(SPEED, x, y, z)
         else:
             self.RESET()
 
@@ -610,12 +668,12 @@ class MoveL_Window(QWidget):
     # Execute if EDIT WINDOW is CLOSED:
     def closeEvent(self, *args, **kwargs):
 
-        self.TP.TPServer.CANCELtp()
+        self.TPMain.TPServer.CANCELtp()
 
-        self.TP.TPWindow.removeWidget(self)
+        self.WDW.GUI.removeWidget(self)
         self.TPMain.show()
 
-        self.TP.AppendLOG("MoveL window closed.")
+        self.TPMain.AppendLOG("MoveL window closed.")
 
 # ===================================================================================================== #
 # ===================================================================================================== #
@@ -634,10 +692,10 @@ class MoveROT_Window(QWidget):
         uic.loadUi(PATH + "/ui/tp_moverot.ui", self)
 
         # ===== VARIABLES ===== #
-        self.TP = TPWindow
+        self.WDW = TPWindow
         self.TPMain = TPMainWindow
 
-        self.TP.RST(self)
+        self.TPMain.RST(self)
 
         # ===== WIDGETS ===== #
         # Button:
@@ -665,7 +723,7 @@ class MoveROT_Window(QWidget):
     def Execute_MoveROT(self):
 
         # 0. INIT:
-        self.TP.AppendLOG("Executing MoveROT Robot Movement...")
+        self.TPMain.AppendLOG("Executing MoveROT Robot Movement...")
         self.ExecuteButton.setEnabled(False)
         self.CancelButton.setEnabled(True)
 
@@ -675,26 +733,26 @@ class MoveROT_Window(QWidget):
         # Speed:
         CHECK, SPEED = CheckFloat(self.SPEED.text())
         if (not CHECK) or (SPEED <= 0.0) or (SPEED > 1.0):
-            self.TP.AppendLOG("ERROR -> SPEED must be a FLOAT with value (0,1].")
+            self.TPMain.AppendLOG("ERROR -> SPEED must be a FLOAT with value (0,1].")
             inputCHECK = False
 
         # MoveROT:
         CHECK, yaw = CheckFloat(self.yaw.text())
         if not CHECK:
-            self.TP.AppendLOG("ERROR -> yaw must be a FLOAT number.")
+            self.TPMain.AppendLOG("ERROR -> yaw must be a FLOAT number.")
             inputCHECK = False
         CHECK, pitch = CheckFloat(self.pitch.text())
         if not CHECK:
-            self.TP.AppendLOG("ERROR -> pitch must be a FLOAT number.")
+            self.TPMain.AppendLOG("ERROR -> pitch must be a FLOAT number.")
             inputCHECK = False
         CHECK, roll = CheckFloat(self.roll.text())
         if not CHECK:
-            self.TP.AppendLOG("ERROR -> roll must be a FLOAT number.")
+            self.TPMain.AppendLOG("ERROR -> roll must be a FLOAT number.")
             inputCHECK = False
 
         # 2. EXECUTE MoveROT MOVEMENT:
         if inputCHECK:
-            self.TP.TPClient.MoveROT_EXECUTE(SPEED, yaw, pitch, roll)
+            self.TPMain.TPClient.MoveROT_EXECUTE(SPEED, yaw, pitch, roll)
         else:
             self.RESET()
 
@@ -716,12 +774,12 @@ class MoveROT_Window(QWidget):
     # Execute if EDIT WINDOW is CLOSED:
     def closeEvent(self, *args, **kwargs):
 
-        self.TP.TPServer.CANCELtp()
+        self.TPMain.TPServer.CANCELtp()
 
-        self.TP.TPWindow.removeWidget(self)
+        self.WDW.GUI.removeWidget(self)
         self.TPMain.show()
 
-        self.TP.AppendLOG("MoveROT window closed.")
+        self.TPMain.AppendLOG("MoveROT window closed.")
 
 # ===================================================================================================== #
 # ===================================================================================================== #
@@ -740,10 +798,10 @@ class MoveRP_Window(QWidget):
         uic.loadUi(PATH + "/ui/tp_moverp.ui", self)
 
         # ===== VARIABLES ===== #
-        self.TP = TPWindow
+        self.WDW = TPWindow
         self.TPMain = TPMainWindow
 
-        self.TP.RST(self)
+        self.TPMain.RST(self)
 
         # ===== WIDGETS ===== #
         # Button:
@@ -776,7 +834,7 @@ class MoveRP_Window(QWidget):
     def Execute_MoveRP(self):
 
         # 0. INIT:
-        self.TP.AppendLOG("Executing MoveRP Robot Movement...")
+        self.TPMain.AppendLOG("Executing MoveRP Robot Movement...")
         self.ExecuteButton.setEnabled(False)
         self.CancelButton.setEnabled(True)
 
@@ -786,38 +844,38 @@ class MoveRP_Window(QWidget):
         # Speed:
         CHECK, SPEED = CheckFloat(self.SPEED.text())
         if (not CHECK) or (SPEED <= 0.0) or (SPEED > 1.0):
-            self.TP.AppendLOG("ERROR -> SPEED must be a FLOAT with value (0,1].")
+            self.TPMain.AppendLOG("ERROR -> SPEED must be a FLOAT with value (0,1].")
             inputCHECK = False
 
         # MoveRP:
         CHECK, x = CheckFloat(self.x.text())
         if not CHECK:
-            self.TP.AppendLOG("ERROR -> x must be a FLOAT number.")
+            self.TPMain.AppendLOG("ERROR -> x must be a FLOAT number.")
             inputCHECK = False
         CHECK, y = CheckFloat(self.y.text())
         if not CHECK:
-            self.TP.AppendLOG("ERROR -> y must be a FLOAT number.")
+            self.TPMain.AppendLOG("ERROR -> y must be a FLOAT number.")
             inputCHECK = False
         CHECK, z = CheckFloat(self.z.text())
         if not CHECK:
-            self.TP.AppendLOG("ERROR -> z must be a FLOAT number.")
+            self.TPMain.AppendLOG("ERROR -> z must be a FLOAT number.")
             inputCHECK = False
         CHECK, yaw = CheckFloat(self.yaw.text())
         if not CHECK:
-            self.TP.AppendLOG("ERROR -> yaw must be a FLOAT number.")
+            self.TPMain.AppendLOG("ERROR -> yaw must be a FLOAT number.")
             inputCHECK = False
         CHECK, pitch = CheckFloat(self.pitch.text())
         if not CHECK:
-            self.TP.AppendLOG("ERROR -> pitch must be a FLOAT number.")
+            self.TPMain.AppendLOG("ERROR -> pitch must be a FLOAT number.")
             inputCHECK = False
         CHECK, roll = CheckFloat(self.roll.text())
         if not CHECK:
-            self.TP.AppendLOG("ERROR -> roll must be a FLOAT number.")
+            self.TPMain.AppendLOG("ERROR -> roll must be a FLOAT number.")
             inputCHECK = False
 
         # 2. EXECUTE MoveRP MOVEMENT:
         if inputCHECK:
-            self.TP.TPClient.MoveRP_EXECUTE(SPEED, x, y, z, yaw, pitch, roll)
+            self.TPMain.TPClient.MoveRP_EXECUTE(SPEED, x, y, z, yaw, pitch, roll)
         else:
             self.RESET()
 
@@ -844,12 +902,12 @@ class MoveRP_Window(QWidget):
     # Execute if EDIT WINDOW is CLOSED:
     def closeEvent(self, *args, **kwargs):
 
-        self.TP.TPServer.CANCELtp()
+        self.TPMain.TPServer.CANCELtp()
 
-        self.TP.TPWindow.removeWidget(self)
+        self.WDW.GUI.removeWidget(self)
         self.TPMain.show()
 
-        self.TP.AppendLOG("MoveRP window closed.")
+        self.TPMain.AppendLOG("MoveRP window closed.")
 
 # ===================================================================================================== #
 # ===================================================================================================== #
@@ -868,10 +926,10 @@ class MoveG_Window(QWidget):
         uic.loadUi(PATH + "/ui/tp_moveg.ui", self)
 
         # ===== VARIABLES ===== #
-        self.TP = TPWindow
+        self.WDW = TPWindow
         self.TPMain = TPMainWindow
 
-        self.TP.RST(self)
+        self.TPMain.RST(self)
 
         # ===== WIDGETS ===== #
         # Button:
@@ -905,11 +963,11 @@ class MoveG_Window(QWidget):
     def Execute_MoveG(self):
 
         # INIT:
-        self.TP.AppendLOG("Executing MoveG Robot Movement...")
+        self.TPMain.AppendLOG("Executing MoveG Robot Movement...")
         self.ExecuteButton.setEnabled(False)
 
         # EXECUTE MoveG MOVEMENT:
-        self.TP.TPClient.MoveG_EXECUTE(float(self.SLIDER.value()))
+        self.TPMain.TPClient.MoveG_EXECUTE(float(self.SLIDER.value()))
 
     def RESET(self):
         self.ExecuteButton.setEnabled(True)
@@ -922,12 +980,12 @@ class MoveG_Window(QWidget):
     # Execute if EDIT WINDOW is CLOSED:
     def closeEvent(self, *args, **kwargs):
 
-        self.TP.TPServer.CANCELtp()
+        self.TPMain.TPServer.CANCELtp()
 
-        self.TP.TPWindow.removeWidget(self)
+        self.WDW.GUI.removeWidget(self)
         self.TPMain.show()
 
-        self.TP.AppendLOG("MoveG window closed.")
+        self.TPMain.AppendLOG("MoveG window closed.")
 
 # ===================================================================================================== #
 # ===================================================================================================== #
@@ -946,10 +1004,10 @@ class PG_Window(QWidget):
         uic.loadUi(PATH + "/ui/tp_pg.ui", self)
 
         # ===== VARIABLES ===== #
-        self.TP = TPWindow
+        self.WDW = TPWindow
         self.TPMain = TPMainWindow
 
-        self.TP.RST(self)
+        self.TPMain.RST(self)
 
         # ===== WIDGETS ===== #
         # Button:
@@ -985,22 +1043,22 @@ class PG_Window(QWidget):
     def Execute_PGClose(self):
 
         # INIT:
-        self.TP.AppendLOG("Executing PG-Close...")
+        self.TPMain.AppendLOG("Executing PG-Close...")
         self.CloseButton.setEnabled(False)
         self.OpenButton.setEnabled(False)
 
         # EXECUTE:
-        self.TP.TPClient.PG_EXECUTE("CLOSE", float(self.SLIDER.value()))
+        self.TPMain.TPClient.PG_EXECUTE("CLOSE", float(self.SLIDER.value()))
 
     def Execute_PGOpen(self):
 
         # INIT:
-        self.TP.AppendLOG("Executing PG-Open...")
+        self.TPMain.AppendLOG("Executing PG-Open...")
         self.CloseButton.setEnabled(False)
         self.OpenButton.setEnabled(False)
 
         # EXECUTE:
-        self.TP.TPClient.PG_EXECUTE("OPEN", 0.0)
+        self.TPMain.TPClient.PG_EXECUTE("OPEN", 0.0)
 
     def RESET(self):
         self.CloseButton.setEnabled(True)
@@ -1014,12 +1072,12 @@ class PG_Window(QWidget):
     # Execute if EDIT WINDOW is CLOSED:
     def closeEvent(self, *args, **kwargs):
 
-        self.TP.TPServer.CANCELtp()
+        self.TPMain.TPServer.CANCELtp()
 
-        self.TP.TPWindow.removeWidget(self)
+        self.WDW.GUI.removeWidget(self)
         self.TPMain.show()
 
-        self.TP.AppendLOG("PG window closed.")
+        self.TPMain.AppendLOG("PG window closed.")
 
 # ===================================================================================================== #
 # ===================================================================================================== #
@@ -1041,10 +1099,10 @@ class VG_Window(QWidget):
         uic.loadUi(PATH + "/ui/tp_vg.ui", self)
 
         # ===== VARIABLES ===== #
-        self.TP = TPWindow
+        self.WDW = TPWindow
         self.TPMain = TPMainWindow
 
-        self.TP.RST(self)
+        self.TPMain.RST(self)
 
         # ===== WIDGETS ===== #
         # Button:
@@ -1067,22 +1125,22 @@ class VG_Window(QWidget):
     def Execute_VGActivate(self):
 
         # INIT:
-        self.TP.AppendLOG("Executing VG-Activate...")
+        self.TPMain.AppendLOG("Executing VG-Activate...")
         self.ActivateButton.setEnabled(False)
         self.DeactivateButton.setEnabled(False)
 
         # EXECUTE:
-        self.TP.TPClient.VG_EXECUTE("ACTIVATE")
+        self.TPMain.TPClient.VG_EXECUTE("ACTIVATE")
 
     def Execute_VGDeactivate(self):
 
         # INIT:
-        self.TP.AppendLOG("Executing VG-Deactivate...")
+        self.TPMain.AppendLOG("Executing VG-Deactivate...")
         self.ActivateButton.setEnabled(False)
         self.DeactivateButton.setEnabled(False)
 
         # EXECUTE:
-        self.TP.TPClient.VG_EXECUTE("DEACTIVATE")
+        self.TPMain.TPClient.VG_EXECUTE("DEACTIVATE")
 
     def RESET(self):
         self.ActivateButton.setEnabled(True)
@@ -1096,12 +1154,12 @@ class VG_Window(QWidget):
     # Execute if EDIT WINDOW is CLOSED:
     def closeEvent(self, *args, **kwargs):
 
-        self.TP.TPServer.CANCELtp()
+        self.TPMain.TPServer.CANCELtp()
 
-        self.TP.TPWindow.removeWidget(self)
+        self.WDW.GUI.removeWidget(self)
         self.TPMain.show()
 
-        self.TP.AppendLOG("VG window closed.")
+        self.TPMain.AppendLOG("VG window closed.")
 
 # ===================================================================================================== #
 # ===================================================================================================== #
@@ -1120,10 +1178,10 @@ class VGR_Window(QWidget):
         uic.loadUi(PATH + "/ui/tp_vgr.ui", self)
 
         # ===== VARIABLES ===== #
-        self.TP = TPWindow
+        self.WDW = TPWindow
         self.TPMain = TPMainWindow
 
-        self.TP.RST(self)
+        self.TPMain.RST(self)
 
         # ===== WIDGETS ===== #
         # Button:
@@ -1146,22 +1204,22 @@ class VGR_Window(QWidget):
     def Execute_VGActivate(self):
 
         # INIT:
-        self.TP.AppendLOG("Executing VG(ABB)-Activate...")
+        self.TPMain.AppendLOG("Executing VG(ABB)-Activate...")
         self.ActivateButton.setEnabled(False)
         self.DeactivateButton.setEnabled(False)
 
         # EXECUTE:
-        self.TP.TPClient.VGR_ABB_EXECUTE("ACTIVATE")
+        self.TPMain.TPClient.VGR_ABB_EXECUTE("ACTIVATE")
 
     def Execute_VGDeactivate(self):
 
         # INIT:
-        self.TP.AppendLOG("Executing VG(ABB)-Deactivate...")
+        self.TPMain.AppendLOG("Executing VG(ABB)-Deactivate...")
         self.ActivateButton.setEnabled(False)
         self.DeactivateButton.setEnabled(False)
 
         # EXECUTE:
-        self.TP.TPClient.VGR_ABB_EXECUTE("DEACTIVATE")
+        self.TPMain.TPClient.VGR_ABB_EXECUTE("DEACTIVATE")
 
     def RESET(self):
         self.ActivateButton.setEnabled(True)
@@ -1175,12 +1233,12 @@ class VGR_Window(QWidget):
     # Execute if EDIT WINDOW is CLOSED:
     def closeEvent(self, *args, **kwargs):
 
-        self.TP.TPServer.CANCELtp()
+        self.TPMain.TPServer.CANCELtp()
 
-        self.TP.TPWindow.removeWidget(self)
+        self.WDW.GUI.removeWidget(self)
         self.TPMain.show()
 
-        self.TP.AppendLOG("VG(ABB) window closed.")
+        self.TPMain.AppendLOG("VG(ABB) window closed.")
 
 # ===================================================================================================== #
 # ===================================================================================================== #
@@ -1199,10 +1257,10 @@ class Schunk_Window(QWidget):
         uic.loadUi(PATH + "/ui/tp_schunk.ui", self)
 
         # ===== VARIABLES ===== #
-        self.TP = TPWindow
+        self.WDW = TPWindow
         self.TPMain = TPMainWindow
 
-        self.TP.RST(self)
+        self.TPMain.RST(self)
 
         # ===== WIDGETS ===== #
         # Button:
@@ -1225,22 +1283,22 @@ class Schunk_Window(QWidget):
     def Execute_Close(self):
 
         # INIT:
-        self.TP.AppendLOG("Executing Schunk(ABB)-Close...")
+        self.TPMain.AppendLOG("Executing Schunk(ABB)-Close...")
         self.CloseButton.setEnabled(False)
         self.OpenButton.setEnabled(False)
 
         # EXECUTE:
-        self.TP.TPClient.SCHUNK_ABB_EXECUTE("CLOSE")
+        self.TPMain.TPClient.SCHUNK_ABB_EXECUTE("CLOSE")
 
     def Execute_Open(self):
 
         # INIT:
-        self.TP.AppendLOG("Executing Schunk(ABB)-Open...")
+        self.TPMain.AppendLOG("Executing Schunk(ABB)-Open...")
         self.CloseButton.setEnabled(False)
         self.OpenButton.setEnabled(False)
 
         # EXECUTE:
-        self.TP.TPClient.SCHUNK_ABB_EXECUTE("OPEN")
+        self.TPMain.TPClient.SCHUNK_ABB_EXECUTE("OPEN")
 
     def RESET(self):
         self.CloseButton.setEnabled(True)
@@ -1254,12 +1312,12 @@ class Schunk_Window(QWidget):
     # Execute if EDIT WINDOW is CLOSED:
     def closeEvent(self, *args, **kwargs):
 
-        self.TP.TPServer.CANCELtp()
+        self.TPMain.TPServer.CANCELtp()
 
-        self.TP.TPWindow.removeWidget(self)
+        self.WDW.GUI.removeWidget(self)
         self.TPMain.show()
 
-        self.TP.AppendLOG("Schunk(ABB) window closed.")
+        self.TPMain.AppendLOG("Schunk(ABB) window closed.")
 
 # ===================================================================================================== #
 # ===================================================================================================== #
@@ -1278,10 +1336,10 @@ class Zimmer_Window(QWidget):
         uic.loadUi(PATH + "/ui/tp_zimmer.ui", self)
 
         # ===== VARIABLES ===== #
-        self.TP = TPWindow
+        self.WDW = TPWindow
         self.TPMain = TPMainWindow
 
-        self.TP.RST(self)
+        self.TPMain.RST(self)
 
         # ===== WIDGETS ===== #
         # Button:
@@ -1304,22 +1362,22 @@ class Zimmer_Window(QWidget):
     def Execute_Close(self):
 
         # INIT:
-        self.TP.AppendLOG("Executing Zimmer(ABB)-Close...")
+        self.TPMain.AppendLOG("Executing Zimmer(ABB)-Close...")
         self.CloseButton.setEnabled(False)
         self.OpenButton.setEnabled(False)
 
         # EXECUTE:
-        self.TP.TPClient.ZIMMER_ABB_EXECUTE("CLOSE")
+        self.TPMain.TPClient.ZIMMER_ABB_EXECUTE("CLOSE")
 
     def Execute_Open(self):
 
         # INIT:
-        self.TP.AppendLOG("Executing Zimmer(ABB)-Open...")
+        self.TPMain.AppendLOG("Executing Zimmer(ABB)-Open...")
         self.CloseButton.setEnabled(False)
         self.OpenButton.setEnabled(False)
 
         # EXECUTE:
-        self.TP.TPClient.ZIMMER_ABB_EXECUTE("OPEN")
+        self.TPMain.TPClient.ZIMMER_ABB_EXECUTE("OPEN")
 
     def RESET(self):
         self.CloseButton.setEnabled(True)
@@ -1333,12 +1391,12 @@ class Zimmer_Window(QWidget):
     # Execute if EDIT WINDOW is CLOSED:
     def closeEvent(self, *args, **kwargs):
 
-        self.TP.TPServer.CANCELtp()
+        self.TPMain.TPServer.CANCELtp()
 
-        self.TP.TPWindow.removeWidget(self)
+        self.WDW.GUI.removeWidget(self)
         self.TPMain.show()
 
-        self.TP.AppendLOG("Zimmer(ABB) window closed.")
+        self.TPMain.AppendLOG("Zimmer(ABB) window closed.")
 
 # ===================================================================================================== #
 # ===================================================================================================== #
@@ -1357,10 +1415,10 @@ class Robotiq_Window(QWidget):
         uic.loadUi(PATH + "/ui/tp_robotiq.ui", self)
 
         # ===== VARIABLES ===== #
-        self.TP = TPWindow
+        self.WDW = TPWindow
         self.TPMain = TPMainWindow
 
-        self.TP.RST(self)
+        self.TPMain.RST(self)
 
         # ===== WIDGETS ===== #
         # Button:
@@ -1383,22 +1441,22 @@ class Robotiq_Window(QWidget):
     def Execute_Close(self):
 
         # INIT:
-        self.TP.AppendLOG("Executing Robotiq(UR)-Close...")
+        self.TPMain.AppendLOG("Executing Robotiq(UR)-Close...")
         self.CloseButton.setEnabled(False)
         self.OpenButton.setEnabled(False)
 
         # EXECUTE:
-        self.TP.TPClient.ROBOTIQ_UR_EXECUTE("CLOSE")
+        self.TPMain.TPClient.ROBOTIQ_UR_EXECUTE("CLOSE")
 
     def Execute_Open(self):
 
         # INIT:
-        self.TP.AppendLOG("Executing Robotiq(UR)-Open...")
+        self.TPMain.AppendLOG("Executing Robotiq(UR)-Open...")
         self.CloseButton.setEnabled(False)
         self.OpenButton.setEnabled(False)
 
         # EXECUTE:
-        self.TP.TPClient.ROBOTIQ_UR_EXECUTE("OPEN")
+        self.TPMain.TPClient.ROBOTIQ_UR_EXECUTE("OPEN")
 
     def RESET(self):
         self.CloseButton.setEnabled(True)
@@ -1412,12 +1470,12 @@ class Robotiq_Window(QWidget):
     # Execute if EDIT WINDOW is CLOSED:
     def closeEvent(self, *args, **kwargs):
 
-        self.TP.TPServer.CANCELtp()
+        self.TPMain.TPServer.CANCELtp()
 
-        self.TP.TPWindow.removeWidget(self)
+        self.WDW.GUI.removeWidget(self)
         self.TPMain.show()
 
-        self.TP.AppendLOG("Robotiq(UR) window closed.")
+        self.TPMain.AppendLOG("Robotiq(UR) window closed.")
 
 # ===================================================================================================== #
 # ===================================================================================================== #
