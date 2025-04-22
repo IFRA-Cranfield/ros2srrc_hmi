@@ -22,22 +22,22 @@ sys.dont_write_bytecode = True
 #           Dr. Seemal Asif  - s.asif@cranfield.ac.uk                                   #
 #           Prof. Phil Webb  - p.f.webb@cranfield.ac.uk                                 #
 #                                                                                       #
-#  Date: November, 2024.                                                                #
+#  Date: April, 2025.                                                                   #
 #                                                                                       #
 # ===================================== COPYRIGHT ===================================== #
 
 # ======= CITE OUR WORK ======= #
-# You can cite our work with the following statement:
+# You can cite our work with the following statements:
 # IFRA-Cranfield (2023) ROS 2 Sim-to-Real Robot Control. URL: https://github.com/IFRA-Cranfield/ros2_SimRealRobotControl.
+# IFRA-Cranfield (2025) ROS 2 Sim-to-Real Robot Control (Human-Machine Interface). URL: https://github.com/IFRA-Cranfield/ros2srrc_hmi.
 
-# gazebo.py
-# HMI -> Gazebo Simulation Environment window.
+# env.py:
+# ROS 2 Environment Window -> Gazebo, MoveIt!2, or Robot Bringup.
 
 # ===== IMPORT REQUIRED COMPONENTS ===== #
 # PyQt5:
-from PyQt5 import QtCore, QtGui, QtWidgets, uic
+from PyQt5 import QtCore, uic
 from PyQt5.QtWidgets import *
-from PyQt5.QtGui import QWindow
 
 # Extra:
 import sys
