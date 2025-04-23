@@ -59,7 +59,7 @@ class OMWindow(QWidget):
         super(OMWindow, self).__init__()
 
         # Load the .ui file:
-        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi', 'hmi')
         uic.loadUi(PATH + "/ui/objectmgmt.ui", self)
 
         # ===== VARIABLES ===== #

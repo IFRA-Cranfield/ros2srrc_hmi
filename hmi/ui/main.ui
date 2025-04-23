@@ -85,7 +85,7 @@
     <string/>
    </property>
    <property name="pixmap">
-    <pixmap>../media/Cranfield University - Logo.png</pixmap>
+    <pixmap>../../media/Cranfield University - Logo.png</pixmap>
    </property>
    <property name="scaledContents">
     <bool>true</bool>
@@ -104,7 +104,7 @@
     <string/>
    </property>
    <property name="pixmap">
-    <pixmap>../media/EPSRC - Logo.png</pixmap>
+    <pixmap>../../media/EPSRC - Logo.png</pixmap>
    </property>
    <property name="scaledContents">
     <bool>true</bool>
@@ -185,7 +185,7 @@
     <string/>
    </property>
    <property name="pixmap">
-    <pixmap>../media/IFRA-Cranfield - Logo.png</pixmap>
+    <pixmap>../../media/IFRA-Cranfield - Logo.png</pixmap>
    </property>
    <property name="scaledContents">
     <bool>true</bool>

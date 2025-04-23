@@ -62,7 +62,7 @@ class TPMain_Window(QWidget):
         super(TPMain_Window, self).__init__()
 
         # Load the .ui file:
-        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi', 'hmi')
         uic.loadUi(PATH + "/ui/tp_main.ui", self)
 
         # ===== VARIABLES ===== 
@@ -197,7 +197,7 @@ class RobMove_Window(QWidget):
         super(RobMove_Window, self).__init__()
 
         # Load the .ui file:
-        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi', 'hmi')
         uic.loadUi(PATH + "/ui/tp_robmove.ui", self)
 
         # ===== VARIABLES ===== #
@@ -349,7 +349,7 @@ class MoveJ_Window(QWidget):
         super(MoveJ_Window, self).__init__()
 
         # Load the .ui file:
-        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi', 'hmi')
         uic.loadUi(PATH + "/ui/tp_movej.ui", self)
 
         # ===== VARIABLES ===== #
@@ -488,7 +488,7 @@ class MoveR_Window(QWidget):
         super(MoveR_Window, self).__init__()
 
         # Load the .ui file:
-        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi', 'hmi')
         uic.loadUi(PATH + "/ui/tp_mover.ui", self)
 
         # ===== VARIABLES ===== #
@@ -583,7 +583,7 @@ class MoveL_Window(QWidget):
         super(MoveL_Window, self).__init__()
 
         # Load the .ui file:
-        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi', 'hmi')
         uic.loadUi(PATH + "/ui/tp_movel.ui", self)
 
         # ===== VARIABLES ===== #
@@ -689,7 +689,7 @@ class MoveROT_Window(QWidget):
         super(MoveROT_Window, self).__init__()
 
         # Load the .ui file:
-        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi', 'hmi')
         uic.loadUi(PATH + "/ui/tp_moverot.ui", self)
 
         # ===== VARIABLES ===== #
@@ -795,7 +795,7 @@ class MoveRP_Window(QWidget):
         super(MoveRP_Window, self).__init__()
 
         # Load the .ui file:
-        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi', 'hmi')
         uic.loadUi(PATH + "/ui/tp_moverp.ui", self)
 
         # ===== VARIABLES ===== #
@@ -923,7 +923,7 @@ class MoveG_Window(QWidget):
         super(MoveG_Window, self).__init__()
 
         # Load the .ui file:
-        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi', 'hmi')
         uic.loadUi(PATH + "/ui/tp_moveg.ui", self)
 
         # ===== VARIABLES ===== #
@@ -1001,7 +1001,7 @@ class PG_Window(QWidget):
         super(PG_Window, self).__init__()
 
         # Load the .ui file:
-        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi', 'hmi')
         uic.loadUi(PATH + "/ui/tp_pg.ui", self)
 
         # ===== VARIABLES ===== #
@@ -1096,7 +1096,7 @@ class VG_Window(QWidget):
         super(VG_Window, self).__init__()
 
         # Load the .ui file:
-        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi', 'hmi')
         uic.loadUi(PATH + "/ui/tp_vg.ui", self)
 
         # ===== VARIABLES ===== #
@@ -1175,7 +1175,7 @@ class VGR_Window(QWidget):
         super(VGR_Window, self).__init__()
 
         # Load the .ui file:
-        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi', 'hmi')
         uic.loadUi(PATH + "/ui/tp_vgr.ui", self)
 
         # ===== VARIABLES ===== #
@@ -1254,7 +1254,7 @@ class Schunk_Window(QWidget):
         super(Schunk_Window, self).__init__()
 
         # Load the .ui file:
-        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi', 'hmi')
         uic.loadUi(PATH + "/ui/tp_schunk.ui", self)
 
         # ===== VARIABLES ===== #
@@ -1333,7 +1333,7 @@ class Zimmer_Window(QWidget):
         super(Zimmer_Window, self).__init__()
 
         # Load the .ui file:
-        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi', 'hmi')
         uic.loadUi(PATH + "/ui/tp_zimmer.ui", self)
 
         # ===== VARIABLES ===== #
@@ -1412,7 +1412,7 @@ class Robotiq_Window(QWidget):
         super(Robotiq_Window, self).__init__()
 
         # Load the .ui file:
-        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi', 'hmi')
         uic.loadUi(PATH + "/ui/tp_robotiq.ui", self)
 
         # ===== VARIABLES ===== #

@@ -63,7 +63,7 @@ class PMMain_Window(QWidget):
         super(PMMain_Window, self).__init__()
 
         # Load the .ui file:
-        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi')
+        PATH = os.path.join(os.path.expanduser('~'), 'dev_ws', 'src', 'ros2srrc_hmi', 'hmi')
         uic.loadUi(PATH + "/ui/pm_main.ui", self)
 
         # ===== VARIABLES ===== #

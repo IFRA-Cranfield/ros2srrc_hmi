@@ -90,7 +90,7 @@ def LAUNCH_Gazebo(PACKAGE,CONFIG):
     SUBNode = LaunchSUB()
     global GzLAUNCH_COMPLETE
 
-    CMD = "gnome-terminal -- ros2 launch ros2srrc_launch simulation.launch.py package:=" + PACKAGE + " config:=" + CONFIG + " hmi:=True"
+    CMD = "gnome-terminal -- ros2 launch ros2srrc_launch simulation.launch.py package:=" + PACKAGE + " config:=" + CONFIG
     
     PROCESS = subprocess.Popen(CMD, shell=True)
     GzLAUNCH_COMPLETE = False
@@ -130,7 +130,7 @@ def LAUNCH_MoveIt2(PACKAGE,CONFIG):
     SUBNode = LaunchSUB()
     global MvLAUNCH_COMPLETE
 
-    CMD = "gnome-terminal -- ros2 launch ros2srrc_launch moveit2.launch.py package:=" + PACKAGE + " config:=" + CONFIG + " hmi:=True"
+    CMD = "gnome-terminal -- ros2 launch ros2srrc_launch moveit2.launch.py package:=" + PACKAGE + " config:=" + CONFIG
     
     PROCESS = subprocess.Popen(CMD, shell=True)
     MvLAUNCH_COMPLETE = False
@@ -175,7 +175,7 @@ def LAUNCH_BringupABB(PACKAGE,CONFIG,IP):
     SUBNode = LaunchSUB()
     global MvLAUNCH_COMPLETE
 
-    CMD = "gnome-terminal -- ros2 launch ros2srrc_launch bringup_abb.launch.py package:=" + PACKAGE + " config:=" + CONFIG + " robot_ip:=" + IP + " hmi:=True"
+    CMD = "gnome-terminal -- ros2 launch ros2srrc_launch bringup_abb.launch.py package:=" + PACKAGE + " config:=" + CONFIG + " robot_ip:=" + IP
     
     PROCESS = subprocess.Popen(CMD, shell=True)
     MvLAUNCH_COMPLETE = False
@@ -207,7 +207,7 @@ def LAUNCH_BringupUR(PACKAGE,CONFIG,IP):
     SUBNode = LaunchSUB()
     global MvLAUNCH_COMPLETE
 
-    CMD = "gnome-terminal -- ros2 launch ros2srrc_launch bringup_ur.launch.py package:=" + PACKAGE + " config:=" + CONFIG + " robot_ip:=" + IP + " hmi:=True"
+    CMD = "gnome-terminal -- ros2 launch ros2srrc_launch bringup_ur.launch.py package:=" + PACKAGE + " config:=" + CONFIG + " robot_ip:=" + IP
     
     PROCESS = subprocess.Popen(CMD, shell=True)
     MvLAUNCH_COMPLETE = False
