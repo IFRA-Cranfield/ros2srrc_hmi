@@ -114,7 +114,7 @@ class PMMain_Window(QWidget):
         if "ros2srrc" in self.defaultPKG:
             self.PKG.setText("ros2srrc_execution")
         else: 
-            self.PKG.setText(self.defaultPKG + "_execution")    
+            self.PKG.setText(self.defaultPKG)    
         
         self.ProgramForm.clear()
 

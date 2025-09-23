@@ -44,7 +44,7 @@ def CHECK(pkg):
 
     # Check if package exists:
     try:
-        PKG_PATH = get_package_share_directory(pkg + "_gazebo")
+        PKG_PATH = get_package_share_directory(pkg)
     except PackageNotFoundError:
         RESULT["Message"] = "ROS 2 Package not found."
         return(RESULT)

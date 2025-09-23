@@ -144,7 +144,7 @@ class OMWindow(QWidget):
         self.SpawnButton.setEnabled(False)
 
         # 2. INPUTS:
-        self.PkgText.setText(self.defaultPKG + "_gazebo")
+        self.PkgText.setText(self.defaultPKG)
         self.x.clear()
         self.y.clear()
         self.z.clear()
